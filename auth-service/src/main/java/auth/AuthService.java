@@ -27,16 +27,20 @@ public class AuthService {
     }
 
     public Optional<LoginResult> login(String username, String password) throws SQLException {
-        Optional<User> user = findByUsername(username);
+        Optional<User> found = findByUsername(username);
 
-        if (user.isEmpty() || !pwMatches(password, user.get().passwordHash())) {
+        if (found.isEmpty()) {
             return Optional.empty();
         }
 
-        long userId = user.get().id();
+        User user = found.get();
+        if (!pwMatches(password, user.passwordHash())) {
+            return Optional.empty();
+        }
+
         String token = generateSessionToken();
-        insertSession(token, userId);
-        return Optional.of(new LoginResult(userId, token));
+        insertSession(token, user.id());
+        return Optional.of(new LoginResult(user.id(), token));
     }
 
     public record LoginResult(long userId, String token) {}
