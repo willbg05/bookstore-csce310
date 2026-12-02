@@ -1,5 +1,5 @@
 from pymongo import MongoClient
-from config import Config
+from .config import Config
 
 # Creates client for the book part of the app
 client = MongoClient(

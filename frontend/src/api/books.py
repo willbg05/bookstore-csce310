@@ -1,0 +1,25 @@
+import requests
+
+from ..config import FLASK_API_URL
+
+
+def fetch_books(title="", author="", isbn=""):
+    response = requests.get(
+        f"{FLASK_API_URL}/api/books",
+        params={"title": title, "author": author, "isbn": isbn},
+        timeout=8,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def fetch_book(book_id):
+    response = requests.get(
+        f"{FLASK_API_URL}/api/books/{book_id}",
+        timeout=8,
+    )
+    if response.status_code == 404:
+        return None
+
+    response.raise_for_status()
+    return response.json()

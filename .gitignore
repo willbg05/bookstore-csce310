@@ -10,3 +10,11 @@
 # VSCode settings
 /.vscode
 
+# PyCache
+__pycache__
+
+# .web
+/.web
+
+# reflex.lock
+*.lock

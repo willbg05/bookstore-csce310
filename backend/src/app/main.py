@@ -1,7 +1,13 @@
-from flask import jsonify
+from flask import Flask, jsonify
+
+from .controllers.books import books_bp
 
 from .auth import require_user_id
 
+
+app = Flask(__name__)
+
+app.register_blueprint(books_bp)
 
 @app.get("/api/me")
 def current_user():
