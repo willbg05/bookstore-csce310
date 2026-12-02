@@ -3,9 +3,10 @@ import requests
 from ..config import FLASK_API_URL
 
 
-def fetch_books(title="", author="", isbn=""):
+def fetch_books(token: str, title="", author="", isbn=""):
     response = requests.get(
         f"{FLASK_API_URL}/api/books",
+        headers={"Authorization": f"Bearer {token}"},
         params={"title": title, "author": author, "isbn": isbn},
         timeout=8,
     )

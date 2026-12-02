@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from ..services.books import get_book, search_books
+from ..auth import require_user_id
 
 
 books_bp = Blueprint("books", __name__, url_prefix="/api/books")
@@ -8,6 +9,8 @@ books_bp = Blueprint("books", __name__, url_prefix="/api/books")
 
 @books_bp.get("")
 def catalog():
+    require_user_id()
+    
     books = search_books(
         title=request.args.get("title", ""),
         author=request.args.get("author", ""),

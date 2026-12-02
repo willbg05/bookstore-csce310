@@ -1,39 +1,52 @@
 import reflex as rx
 import requests
+from ..state import AuthState
 
 from ..api.books import fetch_books
 
 
-class CatalogState(rx.State):
+class CatalogState(AuthState):
     books: list[dict[str, str]] = []
     error: str = ""
     loaded: bool = False
 
     def _load(self, title="", author="", isbn=""):
+        self.books = []
         self.error = ""
-        try:
-            rows = fetch_books(title, author, isbn)
-            self.books = [
-                {
-                    "id": row["_id"],
-                    "title": row["title"],
-                    "authors": row.get("authors") or "Unknown author",
-                }
-                for row in rows
-            ]
-        except (requests.RequestException, ValueError):
-            self.books = []
-            self.error = "Could not load books. Check that Flask and MongoDB are running."
+        self.loaded = False
 
+        if not self.token:
+            return rx.redirect("/login")
+
+        try:
+            rows = fetch_books(self.token, title, author, isbn)
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code == 401:
+                self.token = ""
+                return rx.redirect("/login")
+            self.error = "The catalog service could not complete your search."
+            return
+        except (requests.RequestException, ValueError):
+            self.error = "Could not load the catalog. Please try again."
+            return
+
+        self.books = [
+            {
+                "id": row["_id"],
+                "title": row["title"],
+                "authors": row.get("authors") or "Unknown author",
+            }
+            for row in rows
+        ]
         self.loaded = True
 
     @rx.event
     def load_books(self):
-        self._load()
+        return self._load()
 
     @rx.event
     def search(self, fields: dict):
-        self._load(
+        return self._load(
             title=fields.get("title", "").strip(),
             author=fields.get("author", "").strip(),
             isbn=fields.get("isbn", "").strip(),
@@ -53,6 +66,8 @@ def catalog_page() -> rx.Component:
     return rx.container(
         rx.vstack(
             rx.heading("Catalog"),
+            rx.button("Log out", on_click=AuthState.sign_out),
+            rx.text(AuthState.auth_error),
             rx.form(
                 rx.vstack(
                     rx.input(name="title", placeholder="Title"),
