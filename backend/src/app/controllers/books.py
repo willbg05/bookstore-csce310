@@ -11,10 +11,22 @@ books_bp = Blueprint("books", __name__, url_prefix="/api/books")
 def catalog():
     require_user_id()
     
+    raw_price = request.args.get("max_price_cents")
+    max_price_cents = None
+
+    if raw_price is not None:
+        if not raw_price.isascii() or not raw_price.isdigit() or len(raw_price) > 19:
+            return jsonify({"error": "max_price_cents must be a nonnegative integer"}), 400
+
+        max_price_cents = int(raw_price)
+        if max_price_cents > 2**63 - 1:
+            return jsonify({"error": "Price exceeds the supported range"}), 400
+    
     books = search_books(
         title=request.args.get("title", ""),
         author=request.args.get("author", ""),
         isbn=request.args.get("isbn", ""),
+        max_price_cents=max_price_cents,
     )
     return jsonify(books)
 

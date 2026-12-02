@@ -11,7 +11,7 @@ def require_user_id() -> int:
     if scheme.lower() != "bearer" or not token.strip():
         abort(401, description="Login required")
 
-    auth_url = os.environ.get("AUTH_SERVICE_URL", "http://127.0.0.1:8081")
+    auth_url = os.environ.get("AUTH_URL", "http://127.0.0.1:8081")
 
     try:
         response = requests.get(

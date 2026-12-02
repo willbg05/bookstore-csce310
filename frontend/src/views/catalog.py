@@ -1,7 +1,7 @@
 import reflex as rx
 import requests
 from ..state import AuthState
-
+from ..pricing import display_price, parse_max_price
 from ..api.books import fetch_books
 
 
@@ -10,7 +10,7 @@ class CatalogState(AuthState):
     error: str = ""
     loaded: bool = False
 
-    def _load(self, title="", author="", isbn=""):
+    def _load(self, title="", author="", isbn="", max_price_cents=None):
         self.books = []
         self.error = ""
         self.loaded = False
@@ -19,7 +19,13 @@ class CatalogState(AuthState):
             return rx.redirect("/login")
 
         try:
-            rows = fetch_books(self.token, title, author, isbn)
+            rows = fetch_books(
+                self.token,
+                title=title,
+                author=author,
+                isbn=isbn,
+                max_price_cents=max_price_cents,
+            )
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 401:
                 self.token = ""
@@ -35,6 +41,7 @@ class CatalogState(AuthState):
                 "id": row["_id"],
                 "title": row["title"],
                 "authors": row.get("authors") or "Unknown author",
+                "price": display_price(row.get("price_cents")),
             }
             for row in rows
         ]
@@ -46,10 +53,17 @@ class CatalogState(AuthState):
 
     @rx.event
     def search(self, fields: dict):
+        try:
+            max_price_cents = parse_max_price(fields.get("max_price", ""))
+        except ValueError as exc:
+            self.error = str(exc)
+            return
+        
         return self._load(
             title=fields.get("title", "").strip(),
             author=fields.get("author", "").strip(),
             isbn=fields.get("isbn", "").strip(),
+            max_price_cents=max_price_cents,
         )
 
 
@@ -57,6 +71,7 @@ def book_row(book: rx.Var[dict[str, str]]) -> rx.Component:
     return rx.vstack(
         rx.link(book["title"], href="/books/" + book["id"]),
         rx.text(book["authors"]),
+        rx.text(book["price"]),
         align="start",
         spacing="1",
     )
@@ -73,6 +88,7 @@ def catalog_page() -> rx.Component:
                     rx.input(name="title", placeholder="Title"),
                     rx.input(name="author", placeholder="Author"),
                     rx.input(name="isbn", placeholder="ISBN"),
+                    rx.input(name="max_price", placeholder="Max price ($)"),
                     rx.button("Search", type="submit"),
                     align="start",
                 ),

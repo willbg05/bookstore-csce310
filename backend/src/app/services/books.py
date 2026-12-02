@@ -71,7 +71,7 @@ def get_book(book_id):
 
     return serialize_book(doc)
 
-def search_books(title="", author="", isbn="", search=""):
+def search_books(title="", author="", isbn="", search="", max_price_cents=None):
     """
     Return up to 50 books, either generically searching based on pre-specified weights for title and author, 
     or by using optional advanced filtering by title, author, and/or isbn.
@@ -92,6 +92,9 @@ def search_books(title="", author="", isbn="", search=""):
     #           - Price (Low to High)
 
     query = {}
+    
+    if max_price_cents is not None:
+        query["price_cents"] = {"$lte": max_price_cents}
 
     if title and title.strip():
         query["title"] = {
