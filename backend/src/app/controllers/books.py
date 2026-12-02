@@ -26,6 +26,7 @@ def catalog():
         title=request.args.get("title", ""),
         author=request.args.get("author", ""),
         isbn=request.args.get("isbn", ""),
+        search=request.args.get("search", ""),
         max_price_cents=max_price_cents,
     )
     return jsonify(books)

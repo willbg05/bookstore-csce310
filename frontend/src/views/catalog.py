@@ -10,7 +10,7 @@ class CatalogState(AuthState):
     error: str = ""
     loaded: bool = False
 
-    def _load(self, title="", author="", isbn="", max_price_cents=None):
+    def _load(self, title="", author="", isbn="", max_price_cents=None, *, search=""):
         self.books = []
         self.error = ""
         self.loaded = False
@@ -25,6 +25,7 @@ class CatalogState(AuthState):
                 author=author,
                 isbn=isbn,
                 max_price_cents=max_price_cents,
+                search=search,
             )
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 401:
@@ -63,6 +64,7 @@ class CatalogState(AuthState):
             title=fields.get("title", "").strip(),
             author=fields.get("author", "").strip(),
             isbn=fields.get("isbn", "").strip(),
+            search=fields.get("search", "").strip(),
             max_price_cents=max_price_cents,
         )
 
@@ -85,6 +87,7 @@ def catalog_page() -> rx.Component:
             rx.text(AuthState.auth_error),
             rx.form(
                 rx.vstack(
+                    rx.input(name="search", placeholder="Keyword (title or author)"),
                     rx.input(name="title", placeholder="Title"),
                     rx.input(name="author", placeholder="Author"),
                     rx.input(name="isbn", placeholder="ISBN"),

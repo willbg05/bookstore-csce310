@@ -6,10 +6,10 @@ from pymongo import TEXT
 
 # For generic search, no advanced filtering
 books_collection.create_index(
-    [("title", TEXT), ("author", TEXT),],
+    [("title", TEXT), ("authors", TEXT),],
     weights={
         "title": 5,
-        "author": 3,
+        "authors": 3,
     },
     name="book_search_text",
 )

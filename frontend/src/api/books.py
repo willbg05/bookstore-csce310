@@ -3,12 +3,15 @@ import requests
 from ..config import FLASK_API_URL
 
 
-def fetch_books(token: str, title="", author="", isbn="", max_price_cents=None):
+def fetch_books(token: str, title="", author="", isbn="", max_price_cents=None, *, search=""):
     params = {
         "title": title,
         "author": author,
         "isbn": isbn,
     }
+    
+    if search:
+        params["search"] = search
 
     if max_price_cents is not None:
         params["max_price_cents"] = max_price_cents
