@@ -1,7 +1,10 @@
 from bson import ObjectId
+from flask import current_app
 
 from ..book_database import books_collection
 from ..order_database import connect_orders_db
+
+from .billing import generate_bill
 
 
 def create_order(user_id, selections):
@@ -52,14 +55,44 @@ def create_order(user_id, selections):
                 """,
                 [(order_id, *line) for line in lines],
             )
-
-        connection.commit()
-        return {"order_id": order_id, "total_cents": total_cents}
+            
+            connection.commit()
+        
     except Exception:
         connection.rollback()
         raise
     finally:
         connection.close()
+        
+    order = {
+        "order_id": order_id,
+        "total_cents": total_cents,
+        "items": [
+            {
+                "book_id": line[0],
+                "title": line[1],
+                "item_type": line[2],
+                "unit_price_cents": line[3],
+            }
+            for line in lines
+        ],
+    }
+
+    bill_saved = True
+
+    try:
+        generate_bill(order)
+    except OSError:
+        bill_saved = False
+        current_app.logger.exception(
+            "Could not generate bill for order %s", order_id
+        )
+
+    return {
+        "order_id": order_id,
+        "total_cents": total_cents,
+        "bill_saved": bill_saved,
+    }
 
 
 def get_order(user_id, order_id):

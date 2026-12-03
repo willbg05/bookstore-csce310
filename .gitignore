@@ -21,3 +21,6 @@ __pycache__
 
 # Reflex web cache
 .web-backup-*/
+
+# Generated Bills
+/backend/bills
