@@ -31,6 +31,10 @@ from .views.manager.orders import (
     ManagerOrdersState,
     manager_orders_page,
 )
+from .views.manager.order_details import (
+    ManagerOrderDetailsState,
+    manager_order_details_page,
+)
 
 def with_navbar(page):
     def wrapped_page():
@@ -86,5 +90,10 @@ def register_routes(app):
         with_navbar(manager_orders_page),
         route="/manager/orders",
         on_load=ManagerOrdersState.load_orders,
+    )
+    app.add_page( ## Manager Order Details
+        with_navbar(manager_order_details_page),
+        route="/manager/orders/[manager_order_id]",
+        on_load=ManagerOrderDetailsState.load_order,
     )
     

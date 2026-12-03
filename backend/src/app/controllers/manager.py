@@ -1,9 +1,14 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request, send_file
 
 from ..auth import require_manager_id
 
-from ..services.orders import list_orders
+from ..services.orders import (
+    list_orders,
+    get_manager_order,
+    update_payment_status,
+)
 
+from ..services.billing import BILLS_DIR, generate_bill
 
 manager_bp = Blueprint(
     "manager",
@@ -28,3 +33,64 @@ def get_orders():
     orders = list_orders()
 
     return jsonify(orders)
+
+
+@manager_bp.get("/orders/<int:order_id>")
+def order_details(order_id):
+    require_manager_id()
+
+    order = get_manager_order(order_id)
+
+    if order is None:
+        return jsonify(error="Order not found."), 404
+
+    return jsonify(order)
+
+@manager_bp.patch("/orders/<int:order_id>")
+def change_payment_status(order_id):
+    require_manager_id()
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid request body."), 400
+
+    status = data.get("payment_status")
+
+    if status not in ("pending", "paid"):
+        return jsonify(error="Invalid payment status."), 400
+
+    updated = update_payment_status(order_id, status)
+
+    if not updated:
+        return jsonify(error="Order not found."), 404
+
+    return jsonify(
+        order_id=order_id,
+        payment_status=status,
+    )
+    
+@manager_bp.get("/orders/<int:order_id>/bill")
+def download_bill(order_id):
+    require_manager_id()
+
+    order = get_manager_order(order_id)
+
+    if order is None:
+        return jsonify(error="Order not found."), 404
+
+    bill_path = BILLS_DIR / f"order_{order_id}.html"
+
+    if not bill_path.exists():
+        bill_path = generate_bill(order)
+
+    response = send_file(
+        bill_path,
+        mimetype="text/html",
+        as_attachment=True,
+        download_name=f"order_{order_id}.html",
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return response

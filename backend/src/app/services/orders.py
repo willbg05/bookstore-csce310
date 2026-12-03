@@ -157,3 +157,89 @@ def list_orders():
 
     finally:
         connection.close()
+        
+
+def get_manager_order(order_id):
+    connection = connect_orders_db()
+
+    try:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    orders.id AS order_id,
+                    users.username,
+                    orders.created_at,
+                    orders.total_cents,
+                    orders.payment_status
+                FROM orders
+                JOIN users ON orders.user_id = users.id
+                WHERE orders.id = %s
+                """,
+                (order_id,),
+            )
+
+            order = cursor.fetchone()
+
+            if order is None:
+                return None
+
+            order["created_at"] = order["created_at"].isoformat(
+                sep=" ",
+                timespec="seconds",
+            )
+
+            cursor.execute(
+                """
+                SELECT
+                    book_id,
+                    title,
+                    item_type,
+                    unit_price_cents
+                FROM order_items
+                WHERE order_id = %s
+                ORDER BY title, book_id
+                """,
+                (order_id,),
+            )
+
+            order["items"] = cursor.fetchall()
+
+            return order
+
+    finally:
+        connection.close()
+        
+
+def update_payment_status(order_id, payment_status):
+    connection = connect_orders_db()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id FROM orders WHERE id = %s FOR UPDATE",
+                (order_id,),
+            )
+
+            if cursor.fetchone() is None:
+                connection.rollback()
+                return False
+
+            cursor.execute(
+                """
+                UPDATE orders
+                SET payment_status = %s
+                WHERE id = %s
+                """,
+                (payment_status, order_id),
+            )
+
+        connection.commit()
+        return True
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()

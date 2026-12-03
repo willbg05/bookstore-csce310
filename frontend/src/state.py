@@ -13,6 +13,8 @@ class AuthState(rx.State):
         name="bookstore_last_order",
     )
     manager_orders: list[dict[str, str]] = []
+    manager_order: dict[str, str] = {}
+    manager_order_items: list[dict[str,str]]= []
     auth_error: str = ""
     cart_items: list[dict[str, str]] = []
 
@@ -55,6 +57,8 @@ class AuthState(rx.State):
             self.role = session["role"]
             self.cart_items = []
             self.manager_orders = []
+            self.manager_order = {}
+            self.manager_order_items = []
             self.last_order_id = ""
             
         except requests.HTTPError as exc:
@@ -87,6 +91,8 @@ class AuthState(rx.State):
         self.role = ""
         self.cart_items = []
         self.manager_orders = []
+        self.manager_order = {}
+        self.manager_order_items = []
         self.last_order_id = ""
 
         return rx.redirect("/")

@@ -60,7 +60,12 @@ class ManagerOrdersState(AuthState):
         
 def order_row(order: rx.Var[dict[str, str]]) -> rx.Component:
     return rx.table.row(
-        rx.table.cell(order["order_id"]),
+        rx.table.cell(
+            rx.link(
+                order["order_id"],
+                href="/manager/orders/" + order["order_id"],
+            ),
+        ),
         rx.table.cell(order["username"]),
         rx.table.cell(order["created_at"]),
         rx.table.cell(order["total"]),
