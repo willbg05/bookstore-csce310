@@ -124,3 +124,36 @@ def get_order(user_id, order_id):
             return order
     finally:
         connection.close()
+        
+def list_orders():
+    connection = connect_orders_db()
+
+    try:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    orders.id AS order_id,
+                    orders.user_id,
+                    users.username,
+                    orders.created_at,
+                    orders.total_cents,
+                    orders.payment_status
+                FROM orders
+                JOIN users ON orders.user_id = users.id
+                ORDER BY orders.created_at DESC, orders.id DESC
+                """
+            )
+
+            orders = cursor.fetchall()
+
+            for order in orders:
+                order["created_at"] = order["created_at"].isoformat(
+                    sep=" ",
+                    timespec="seconds",
+                )
+
+            return orders
+
+    finally:
+        connection.close()
