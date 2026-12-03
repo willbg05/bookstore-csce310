@@ -40,15 +40,17 @@ public class AuthService {
 
         String token = generateSessionToken();
         insertSession(token, user.id());
-        return Optional.of(new LoginResult(user.id(), token));
+        return Optional.of(new LoginResult(user.id(), token, user.role()));
     }
 
-    public record LoginResult(long userId, String token) {}
+    public record LoginResult(long userId, String token, String role) {}
 
-    private record User(long id, String passwordHash) {}
+    private record User(long id, String passwordHash, String role) {}
+
+    public record SessionUser(long userId, String role) {}
 
     private Optional<User> findByUsername(String username) throws SQLException {
-        String sql = "SELECT id, password_hash FROM users WHERE username = ?";
+        String sql = "SELECT id, password_hash, role FROM users WHERE username = ?";
 
         try (Connection connection = dataSrc.getConnection();
             PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -61,7 +63,9 @@ public class AuthService {
 
                     long id = rows.getLong("id");
                     String passwordHash = rows.getString("password_hash");
-                    return Optional.of(new User(id, passwordHash));
+                    String role = rows.getString("role");
+
+                    return Optional.of(new User(id, passwordHash, role));
 
                 }
             }
@@ -110,22 +114,35 @@ public class AuthService {
         }
     }
 
-    public Optional<Long> getSessionUserId(String token) throws SQLException {
+    public Optional<SessionUser> getSessionUser(String token) throws SQLException {
         if (token == null || token.isBlank()) {
             return Optional.empty();
         }
 
-        String sql = "SELECT user_id FROM sessions WHERE token_hash = ?";
+        String sql = """
+            SELECT sessions.user_id, users.role
+            FROM sessions
+            JOIN users ON sessions.user_id = users.id
+            WHERE sessions.token_hash = ?
+            """;
 
-        try (Connection connection = dataSrc.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (
+            Connection connection = dataSrc.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
             statement.setBytes(1, hashSessionToken(token));
 
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return Optional.empty();
                 }
-                return Optional.of(rows.getLong("user_id"));
+
+                return Optional.of(
+                    new SessionUser(
+                        rows.getLong("user_id"),
+                        rows.getString("role")
+                    )
+                );
             }
         }
     }

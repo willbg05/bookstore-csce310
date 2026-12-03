@@ -54,8 +54,10 @@ class CheckoutState(AuthState):
             )
             return
 
+        self.last_order_id = str(order["order_id"])
         self.cart_items = []
-        return rx.redirect(f"/orders/{order['order_id']}")
+
+        return rx.redirect(f"/orders/{self.last_order_id}")
 
 
 def checkout_row(book: rx.Var[dict[str, str]]) -> rx.Component:

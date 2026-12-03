@@ -69,6 +69,9 @@ class CatalogState(AuthState):
     def add_to_cart(self, book_id: str):
         if not self.token:
             return rx.redirect("/login")
+        
+        if self.role != "customer":
+            return rx.redirect("/manager/dashboard")
 
         if book_id in self.cart_book_ids:
             return

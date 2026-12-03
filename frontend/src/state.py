@@ -7,6 +7,11 @@ from .api import auth
 
 class AuthState(rx.State):
     token: str = rx.LocalStorage("", name="bookstore_session")
+    role: str = rx.LocalStorage("", name="bookstore_role")
+    last_order_id: str = rx.LocalStorage(
+        "",
+        name="bookstore_last_order",
+    )
     auth_error: str = ""
     cart_items: list[dict[str, str]] = []
 
@@ -30,6 +35,9 @@ class AuthState(rx.State):
         if not self.token:
             return rx.redirect("/login")
 
+        if self.role != "customer":
+            return rx.redirect("/manager/dashboard")
+        
     @rx.event
     def sign_in(self, fields: dict):
         self.auth_error = ""
@@ -41,7 +49,12 @@ class AuthState(rx.State):
             return
 
         try:
-            self.token = auth.login(username, password)
+            session = auth.login(username, password)
+            self.token = session["token"]
+            self.role = session["role"]
+            self.cart_items = []
+            self.last_order_id = ""
+            
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 401:
                 self.auth_error = "Incorrect username or password."
@@ -51,6 +64,9 @@ class AuthState(rx.State):
         except requests.RequestException:
             self.auth_error = "Could not reach the login service."
             return
+
+        if self.role == "manager":
+            return rx.redirect("/manager/dashboard")
 
         return rx.redirect("/books")
 
@@ -66,4 +82,11 @@ class AuthState(rx.State):
                 return
 
         self.token = ""
+        self.role = ""
+        self.cart_items = []
+        self.last_order_id = ""
+
         return rx.redirect("/")
+        
+    
+    

@@ -4,7 +4,7 @@ import requests
 from flask import abort, request
 
 
-def require_user_id() -> int:
+def require_session() -> dict:
     authorization = request.headers.get("Authorization", "")
     scheme, _, token = authorization.partition(" ")
 
@@ -30,11 +30,33 @@ def require_user_id() -> int:
         abort(502, description="Authentication service returned an error")
 
     try:
-        user_id = response.json()["user_id"]
+        session = response.json()
+        user_id = session["user_id"]
+        role = session["role"]
     except (ValueError, KeyError, TypeError):
-        abort(502, description="Invalid response from authentication service")
+        abort(502, description="Invalid authentication response")
 
     if type(user_id) is not int:
-        abort(502, description="Invalid user ID from authentication service")
+        abort(502, description="Invalid user ID")
 
-    return user_id
+    if role not in ("customer", "manager"):
+        abort(502, description="Invalid user role")
+
+    return session
+
+def require_user_id() -> int:
+    session = require_session()
+
+    if session["role"] != "customer":
+        abort(403, description="Customer access required")
+
+    return session["user_id"]
+
+
+def require_manager_id() -> int:
+    session = require_session()
+
+    if session["role"] != "manager":
+        abort(403, description="Manager access required")
+
+    return session["user_id"]

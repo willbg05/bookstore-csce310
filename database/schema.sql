@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS users (
     id BIGINT NOT NULL AUTO_INCREMENT,
     username VARCHAR(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
+    role ENUM('customer', 'manager') NOT NULL DEFAULT 'customer',
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username)
 );

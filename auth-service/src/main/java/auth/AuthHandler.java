@@ -91,18 +91,23 @@ public final class AuthHandler implements HttpHandler {
         }
 
         var login = result.get();
-        sendJson(exchange, 200, Map.of("user_id", login.userId(), "token", login.token()));
+        sendJson(exchange, 200, Map.of("user_id", login.userId(), "token", login.token(), "role", login.role()));
     }
 
     private void session(HttpExchange exchange) throws IOException, SQLException {
-        var userId = service.getSessionUserId(bearerToken(exchange));
+        var user = service.getSessionUser(bearerToken(exchange));
 
-        if (userId.isEmpty()) {
+        if (user.isEmpty()) {
             sendUnauthorized(exchange);
             return;
         }
 
-        sendJson(exchange, 200, Map.of("user_id", userId.get()));
+        var session = user.get();
+
+        sendJson(exchange, 200, Map.of(
+            "user_id", session.userId(),
+            "role", session.role()
+        ));
     }
 
     private void logout(HttpExchange exchange) throws IOException, SQLException {

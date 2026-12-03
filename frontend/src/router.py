@@ -1,45 +1,81 @@
-from .views.book_details import BookDetailsState, book_details_page
-from .views.catalog import CatalogState, catalog_page
-from .views.home import home_page
-from .views.login import login_page
-from .views.cart import cart_page
-from .views.checkout import CheckoutState, checkout_page
-from .views.order_confirmation import OrderConfirmationState, order_confirmation_page
+import reflex as rx
 
 from .state import AuthState
 
+from .components.navbar import navbar
+
+from .views.home import home_page
+from .views.login import login_page
+from .views.cart import cart_page
+from .views.book_details import (
+    BookDetailsState,
+    book_details_page
+)
+from .views.catalog import (
+    CatalogState,
+    catalog_page
+)
+from .views.checkout import (
+    CheckoutState,
+    checkout_page
+)
+from .views.order_confirmation import (
+    OrderConfirmationState,
+    order_confirmation_page
+)
+from .views.manager.dashboard import (
+    ManagerState,
+    manager_dashboard_page,
+)
+
+def with_navbar(page):
+    def wrapped_page():
+        return rx.vstack(
+            navbar(),
+            page(),
+            width="100%",
+            spacing="0",
+        )
+
+    return wrapped_page
 
 def register_routes(app):
     app.add_page( ## Home
-        home_page,
+        with_navbar(home_page),
         route="/"
     )
     app.add_page( ## Catalog
-        catalog_page,
+        with_navbar(catalog_page),
         route="/books",
         on_load=CatalogState.load_books,
     )
     app.add_page( ## Book Details
-        book_details_page,
+        with_navbar(book_details_page),
         route="/books/[book_id]",
         on_load=BookDetailsState.load_book,
     )
     app.add_page( ## Login
-        login_page,
+        with_navbar(login_page),
         route="/login"
     )
-    app.add_page(
-        cart_page,
+    app.add_page( ## Cart
+        with_navbar(cart_page),
         route="/cart",
         on_load=AuthState.require_cart_login, 
     )
-    app.add_page(
-        checkout_page,
+    app.add_page( ## Checkout
+        with_navbar(checkout_page),
         route="/checkout",
         on_load=CheckoutState.load_checkout,
     )
-    app.add_page(
-        order_confirmation_page,
+    app.add_page( ## Order Confirmation
+       with_navbar(order_confirmation_page),
         route="/orders/[order_id]",
         on_load=OrderConfirmationState.load_order,
     )
+    app.add_page( ## Manager Dashboard
+        with_navbar(manager_dashboard_page),
+        route="/manager/dashboard",
+        on_load=ManagerState.load_dashboard,
+    )
+    
