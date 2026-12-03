@@ -1,0 +1,93 @@
+from bson import ObjectId
+
+from ..book_database import books_collection
+from ..order_database import connect_orders_db
+
+
+def create_order(user_id, selections):
+    # The controller has already validated the IDs and item types.
+    book_ids = [ObjectId(item["book_id"]) for item in selections]
+    books = {
+        str(book["_id"]): book
+        for book in books_collection.find({"_id": {"$in": book_ids}})
+    }
+
+    lines = []
+    for selection in selections:
+        book_id = selection["book_id"]
+        item_type = selection["item_type"]
+        book = books.get(book_id)
+
+        if book is None:
+            raise ValueError("A selected book no longer exists.")
+
+        if book.get("copies_available", 0) < 1:
+            raise ValueError(f"{book['title']} is unavailable.")
+
+        price_field = (
+            "price_cents" if item_type == "buy" else "rental_price_cents"
+        )
+        price = book.get(price_field)
+        if isinstance(price, bool) or not isinstance(price, int) or price < 0:
+            raise ValueError(f"{book['title']} has no valid {item_type} price.")
+
+        lines.append((book_id, book["title"], item_type, price))
+
+    total_cents = sum(line[3] for line in lines)
+
+    connection = connect_orders_db()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO orders (user_id, total_cents) VALUES (%s, %s)",
+                (user_id, total_cents),
+            )
+            order_id = cursor.lastrowid
+
+            cursor.executemany(
+                """
+                INSERT INTO order_items
+                    (order_id, book_id, title, item_type, unit_price_cents)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                [(order_id, *line) for line in lines],
+            )
+
+        connection.commit()
+        return {"order_id": order_id, "total_cents": total_cents}
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def get_order(user_id, order_id):
+    connection = connect_orders_db()
+    try:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT id AS order_id, total_cents, payment_status
+                FROM orders
+                WHERE id = %s AND user_id = %s
+                """,
+                (order_id, user_id),
+            )
+            order = cursor.fetchone()
+            if order is None:
+                return None
+
+            cursor.execute(
+                """
+                SELECT book_id, title, item_type, unit_price_cents
+                FROM order_items
+                WHERE order_id = %s
+                ORDER BY title, book_id
+                """,
+                (order_id,),
+            )
+            order["items"] = cursor.fetchall()
+            return order
+    finally:
+        connection.close()

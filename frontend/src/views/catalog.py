@@ -15,9 +15,6 @@ class CatalogState(AuthState):
         self.error = ""
         self.loaded = False
 
-        if not self.token:
-            return rx.redirect("/login")
-
         try:
             rows = fetch_books(
                 self.token,
@@ -67,6 +64,19 @@ class CatalogState(AuthState):
             search=fields.get("search", "").strip(),
             max_price_cents=max_price_cents,
         )
+        
+    @rx.event
+    def add_to_cart(self, book_id: str):
+        if not self.token:
+            return rx.redirect("/login")
+
+        if book_id in self.cart_book_ids:
+            return
+
+        for book in self.books:
+            if book["id"] == book_id:
+                self.cart_items = [*self.cart_items, dict(book)]
+                return
 
 
 def book_row(book: rx.Var[dict[str, str]]) -> rx.Component:
@@ -74,6 +84,11 @@ def book_row(book: rx.Var[dict[str, str]]) -> rx.Component:
         rx.link(book["title"], href="/books/" + book["id"]),
         rx.text(book["authors"]),
         rx.text(book["price"]),
+        rx.button(
+            "Add to cart",
+            on_click=CatalogState.add_to_cart(book["id"]),
+            disabled=AuthState.cart_book_ids.contains(book["id"]),
+        ),
         align="start",
         spacing="1",
     )
@@ -83,6 +98,10 @@ def catalog_page() -> rx.Component:
     return rx.container(
         rx.vstack(
             rx.heading("Catalog"),
+            rx.link(
+                "Cart (", AuthState.cart_items.length(), ")",
+                href="/cart",
+            ),
             rx.button("Log out", on_click=AuthState.sign_out),
             rx.text(AuthState.auth_error),
             rx.form(

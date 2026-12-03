@@ -1,7 +1,7 @@
 import re
 
 from bson import ObjectId
-from ..database import books_collection
+from ..book_database import books_collection
 from pymongo import TEXT
 
 # For generic search, no advanced filtering

@@ -9,7 +9,6 @@ books_bp = Blueprint("books", __name__, url_prefix="/api/books")
 
 @books_bp.get("")
 def catalog():
-    require_user_id()
     
     raw_price = request.args.get("max_price_cents")
     max_price_cents = None

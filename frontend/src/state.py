@@ -8,6 +8,27 @@ from .api import auth
 class AuthState(rx.State):
     token: str = rx.LocalStorage("", name="bookstore_session")
     auth_error: str = ""
+    cart_items: list[dict[str, str]] = []
+
+    @rx.var
+    def cart_book_ids(self) -> list[str]:
+        return [item["id"] for item in self.cart_items]
+
+    @rx.event
+    def remove_from_cart(self, book_id: str):
+        self.cart_items = [
+            item for item in self.cart_items if item["id"] != book_id
+        ]
+
+    @rx.event
+    def empty_cart(self):
+        self.cart_items = []
+        return rx.redirect("/")
+
+    @rx.event
+    def require_cart_login(self):
+        if not self.token:
+            return rx.redirect("/login")
 
     @rx.event
     def sign_in(self, fields: dict):
