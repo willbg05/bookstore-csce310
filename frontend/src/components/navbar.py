@@ -22,9 +22,15 @@ def navbar() -> rx.Component:
             rx.cond(
                 AuthState.role == "manager",
 
-                rx.link(
-                    "Dashboard",
-                    href="/manager/dashboard",
+                rx.hstack(
+                    rx.link(
+                        "Dashboard",
+                        href="/manager/dashboard",
+                    ),
+                    rx.link(
+                        "Orders",
+                        href="/manager/orders",
+                    ),
                 ),
 
                 rx.hstack(

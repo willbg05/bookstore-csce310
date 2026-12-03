@@ -54,6 +54,10 @@ def manager_dashboard_page() -> rx.Component:
                 rx.vstack(
                     rx.heading("Manager Dashboard"),
                     rx.text("Welcome to the manager interface."),
+                    rx.link(
+                        "Manage orders",
+                        href="/manager/orders",
+                    ),
                     align="start",
                 ),
                 rx.text("Verifying manager access..."),
