@@ -94,13 +94,28 @@ def update_book(book_id: str, data: dict):
 
     document = validate_book(data, partial=True)
 
+    query = {"_id": ObjectId(book_id)}
+
+    if "expected_copies_available" in data:
+        expected = data["expected_copies_available"]
+
+        if type(expected) is not int or expected < 0:
+            raise ValueError("Invalid expected inventory count.")
+
+        query["copies_available"] = expected
+
     result = books_collection.update_one(
-        {"_id": ObjectId(book_id)},
+        query,
         {"$set": document},
     )
 
     if result.matched_count == 0:
-        return None
+        if get_book(book_id) is None:
+            return None
+
+        raise ValueError(
+            "Inventory changed. Refresh and try again."
+        )
 
     return get_book(book_id)
 

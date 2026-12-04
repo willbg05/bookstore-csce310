@@ -185,6 +185,18 @@ class InventoryState(AuthState):
 
         try:
             if self.editing_book_id:
+                original = next(
+                    item for item in self.inventory
+                    if item["id"] == self.editing_book_id
+                )
+
+                if book["copies_available"] == int(original["copies_available"]):
+                    book.pop("copies_available")
+                else:
+                    book["expected_copies_available"] = int(
+                        original["copies_available"]
+                    )
+
                 edit_book(
                     self.token,
                     self.editing_book_id,

@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(100) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('customer', 'manager') NOT NULL DEFAULT 'customer',
+    email VARCHAR(254),
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_username (username)
 );
