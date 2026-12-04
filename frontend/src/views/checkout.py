@@ -61,33 +61,142 @@ class CheckoutState(AuthState):
 
 
 def checkout_row(book: rx.Var[dict[str, str]]) -> rx.Component:
-    return rx.hstack(
-        rx.text(book["title"]),
-        rx.select(
-            ["buy", "rent"],
-            name=book["id"],
-            default_value="buy",
-        ),
-        justify="between",
-        width="100%",
-    )
+    return rx.flex(
+        rx.vstack(
+            rx.heading(book["title"], size="4"),
 
+            rx.text(
+                book["authors"],
+                class_name="muted-text",
+            ),
+
+            rx.text(
+                "Buy: ",
+                book["price"],
+                weight="medium",
+            ),
+
+            rx.cond(
+                book["rental_price"] != "Price unavailable",
+
+                rx.text(
+                    "Rent: ",
+                    book["rental_price"],
+                    class_name="muted-text",
+                ),
+
+                rx.text(
+                    "Rental unavailable",
+                    class_name="muted-text",
+                ),
+            ),
+
+            align="start",
+            spacing="1",
+            flex="1",
+        ),
+
+        rx.vstack(
+            rx.text(
+                "Purchase option",
+                weight="medium",
+                size="2",
+            ),
+
+            rx.cond(
+                book["rental_price"] != "Price unavailable",
+
+                rx.select(
+                    ["buy", "rent"],
+                    name=book["id"],
+                    default_value="buy",
+                    width="100%",
+                ),
+
+                rx.select(
+                    ["buy"],
+                    name=book["id"],
+                    default_value="buy",
+                    width="100%",
+                ),
+            ),
+
+            align="start",
+            min_width="150px",
+        ),
+
+        align="center",
+        justify="between",
+        wrap="wrap",
+        spacing="4",
+        width="100%",
+        class_name="checkout-item",
+    )
 
 def checkout_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.heading("Checkout"),
             rx.link("Back to cart", href="/cart"),
-            rx.text(CheckoutState.checkout_error),
+
+            rx.heading("Checkout", size="8"),
+
+            rx.text(
+                CheckoutState.checkout_error,
+                class_name="error-text",
+            ),
+
             rx.form(
                 rx.vstack(
-                    rx.foreach(AuthState.cart_items, checkout_row),
-                    rx.button("Place order", type="submit"),
+                    rx.heading("Review your books", size="5"),
+
+                    rx.foreach(
+                        AuthState.cart_items,
+                        checkout_row,
+                    ),
+
+                    rx.text(
+                        "Final prices and availability are verified "
+                        "when you place your order.",
+                        class_name="muted-text",
+                        size="2",
+                    ),
+
+                    rx.flex(
+                        rx.text(
+                            AuthState.cart_items.length(),
+                            " selected books",
+                            weight="medium",
+                        ),
+
+                        rx.button(
+                            "Place order",
+                            type="submit",
+                            size="3",
+                            disabled=AuthState.cart_items.length() == 0,
+                        ),
+
+                        align="center",
+                        justify="between",
+                        wrap="wrap",
+                        spacing="3",
+                        width="100%",
+                    ),
+
                     align="start",
+                    width="100%",
+                    spacing="4",
                 ),
+
                 on_submit=CheckoutState.place_order,
+                class_name="content-panel",
+                width="100%",
             ),
+
             align="start",
+            width="100%",
+            spacing="4",
         ),
+
+        size="3",
         padding_y="2rem",
     )

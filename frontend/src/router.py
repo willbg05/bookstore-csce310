@@ -45,6 +45,10 @@ from .views.manager.inventory import (
     InventoryState,
     manager_inventory_page,
 )
+from .views.manager.analytics import (
+    AnalyticsState,
+    analytics_page,
+)
 
 def with_navbar(page):
     def wrapped_page():
@@ -132,6 +136,11 @@ def register_routes(app):
         with_navbar(manager_inventory_page),
         route="/manager/books",
         on_load=InventoryState.load_inventory,
+    )
+    app.add_page( ## Manager Analytics
+        with_navbar(analytics_page),
+        route="/manager/analytics",
+        on_load=AnalyticsState.load_analytics,
     )
     
     

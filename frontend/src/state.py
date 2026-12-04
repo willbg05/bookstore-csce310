@@ -20,6 +20,9 @@ class AuthState(rx.State):
     profile_username: str = ""
     profile_email: str = ""
     order_history: list[dict[str,str]] = []
+    sales_summary: dict[str, str] = {}
+    report_orders: list[dict[str, str]] = []
+    best_sellers: list[dict[str, str]] = []
 
     @rx.var
     def cart_book_ids(self) -> list[str]:
@@ -66,6 +69,9 @@ class AuthState(rx.State):
             self.profile_username = ""
             self.profile_email = ""
             self.order_history = []
+            self.sales_summary = {}
+            self.report_orders = []
+            self.best_sellers = []
             
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 401:
@@ -103,6 +109,9 @@ class AuthState(rx.State):
         self.profile_username = ""
         self.profile_email = ""
         self.order_history = []
+        self.sales_summary = {}
+        self.report_orders = []
+        self.best_sellers = []
 
         return rx.redirect("/")
         

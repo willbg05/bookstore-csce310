@@ -3,7 +3,9 @@
     --bookbag-primary: #244b3d;
     --bookbag-surface: #DCDCDC;
     --bookbag-text: #202722;
-    --bookbag-muted: #667069;
+    --bookbag-muted: #414d45;
+    --bookbag-error: #922b2b;
+    --bookbag-success: #24583d;
     --bookbag-border: #e0e4df;
 }
 
@@ -109,4 +111,121 @@
 .bookbag-page th {
     background-color: #edf0ec;
     font-weight: 600;
+}
+
+.content-panel {
+    background-color: #ffffff;
+    color: var(--bookbag-text);
+    border: 1px solid #b8c0ba;
+    border-radius: 12px;
+    padding: 24px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.error-text {
+    color: var(--bookbag-error);
+}
+
+.success-text {
+    color: var(--bookbag-success);
+}
+
+.muted-text {
+    color: var(--bookbag-muted);
+}
+
+.table-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.bookbag-page th,
+.bookbag-page td {
+    color: var(--bookbag-text);
+    vertical-align: middle;
+}
+
+.bookbag-page table a {
+    color: var(--bookbag-primary);
+}
+
+.bookbag-page td {
+    overflow-wrap: anywhere;
+}
+
+.checkout-item {
+    border-bottom: 1px solid var(--bookbag-border);
+    padding: 16px 0;
+    box-sizing: border-box;
+}
+
+.action-row {
+    flex-wrap: wrap;
+}
+
+.bookbag-page a:not(.primary-link) {
+    color: var(--bookbag-primary);
+}
+
+.bookbag-shell button.rt-Button.rt-variant-solid {
+    background-color: var(--bookbag-primary);
+    color: white;
+}
+
+.bookbag-shell button.rt-Button.rt-variant-solid:disabled {
+    background-color: #e0e4df;
+    color: #4d5851;
+}
+
+.bookbag-page .AccordionTrigger {
+    background: var(--bookbag-primary);
+    color: white;
+}
+
+.bookbag-shell .rt-Badge[data-accent-color="red"] {
+    color: #842323;
+    background: #f6dede;
+}
+
+.bookbag-shell .rt-Badge[data-accent-color="green"] {
+    color: #24583d;
+    background: #dcebe0;
+}
+
+.bookbag-shell .rt-Badge[data-accent-color="amber"] {
+    color: #734a0c;
+    background: #fff0c9;
+}
+
+.bookbag-navbar .nav-link:is(:hover, :active, :focus-visible) {
+    color: var(--bookbag-primary);
+    text-decoration: underline;
+}
+
+.bookbag-shell button.rt-Button.rt-variant-soft:not([data-accent-color="red"]) {
+    color: var(--bookbag-primary);
+    background-color: #e2ebe4;
+}
+
+.bookbag-shell button.rt-Button.rt-variant-outline {
+    color: var(--bookbag-primary);
+    box-shadow: inset 0 0 0 1px var(--bookbag-primary);
+}
+
+.bookbag-shell button.rt-Button:disabled {
+    color: #4d5851;
+    opacity: 0.65;
+}
+
+.bookbag-shell a.primary-link,
+.bookbag-shell a.primary-link:is(:hover, :active, :focus-visible) {
+    color: white;
+}
+
+.bookbag-shell input::placeholder,
+.bookbag-shell textarea::placeholder {
+    color: #59645d;
+    opacity: 1;
 }

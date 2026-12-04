@@ -69,48 +69,86 @@ def order_row(order: rx.Var[dict[str, str]]) -> rx.Component:
         rx.table.cell(order["username"]),
         rx.table.cell(order["created_at"]),
         rx.table.cell(order["total"]),
-        rx.table.cell(order["payment_status"]),
+        rx.table.cell(
+            rx.cond(
+                order["payment_status"] == "paid",
+                rx.badge("Paid", color_scheme="green"),
+                rx.badge("Pending", color_scheme="amber"),
+            ),
+        ),
     )
     
 def manager_orders_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.heading("Order Management"),
+            rx.flex(
+                rx.heading("Order Management", size="8"),
 
-            rx.button(
-                "Refresh orders",
-                on_click=ManagerOrdersState.load_orders,
+                rx.button(
+                    "Refresh orders",
+                    variant="soft",
+                    on_click=ManagerOrdersState.load_orders,
+                ),
+
+                width="100%",
+                justify="between",
+                align="center",
+                wrap="wrap",
+                spacing="3",
             ),
 
-            rx.text(ManagerOrdersState.orders_error),
+            rx.text(
+                ManagerOrdersState.orders_error,
+                class_name="error-text",
+            ),
 
             rx.cond(
-                ManagerOrdersState.orders_loaded,
+                ManagerOrdersState.orders_loaded
+                & (AuthState.role == "manager"),
 
-                rx.cond(
-                    AuthState.manager_orders.length() == 0,
-                    rx.text("No orders found."),
-
-                    rx.table.root(
-                        rx.table.header(
-                            rx.table.row(
-                                rx.table.column_header_cell("Order ID"),
-                                rx.table.column_header_cell("Customer"),
-                                rx.table.column_header_cell("Date"),
-                                rx.table.column_header_cell("Total"),
-                                rx.table.column_header_cell("Payment Status"),
-                            ),
-                        ),
-
-                        rx.table.body(
-                            rx.foreach(
-                                AuthState.manager_orders,
-                                order_row,
-                            ),
-                        ),
-
-                        width="100%",
+                rx.vstack(
+                    rx.text(
+                        "Orders: ",
+                        AuthState.manager_orders.length(),
+                        class_name="muted-text",
                     ),
+
+                    rx.cond(
+                        AuthState.manager_orders.length() == 0,
+
+                        rx.text("No orders found."),
+
+                        rx.box(
+                            rx.table.root(
+                                rx.table.header(
+                                    rx.table.row(
+                                        rx.table.column_header_cell("Order ID"),
+                                        rx.table.column_header_cell("Customer"),
+                                        rx.table.column_header_cell("Date"),
+                                        rx.table.column_header_cell("Total"),
+                                        rx.table.column_header_cell("Payment Status"),
+                                    ),
+                                ),
+
+                                rx.table.body(
+                                    rx.foreach(
+                                        AuthState.manager_orders,
+                                        order_row,
+                                    ),
+                                ),
+
+                                width="100%",
+                                min_width="620px",
+                            ),
+
+                            class_name="table-scroll",
+                        ),
+                    ),
+
+                    class_name="content-panel",
+                    width="100%",
+                    align="start",
+                    spacing="3",
                 ),
             ),
 
@@ -119,5 +157,6 @@ def manager_orders_page() -> rx.Component:
             spacing="4",
         ),
 
+        size="4",
         padding_y="2rem",
     )

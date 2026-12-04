@@ -102,3 +102,17 @@ def edit_book(token: str, book_id: str, book: dict) -> dict:
 
     return response.json()
 
+def fetch_analytics(token, start, end):
+    response = requests.get(
+        f"{FLASK_API_URL}/api/manager/analytics",
+        headers={"Authorization": f"Bearer {token}"},
+        params={
+            "start": start,
+            "end": end,
+        },
+        timeout=8,
+    )
+
+    response.raise_for_status()
+    return response.json()
+

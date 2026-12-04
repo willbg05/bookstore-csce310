@@ -1,7 +1,9 @@
 from flask import Blueprint, jsonify, request, send_file
+from datetime import date
 
 from ..auth import require_manager_id
 
+from ..services.analytics import get_sales_report
 from ..services.orders import (
     list_orders,
     get_manager_order,
@@ -136,3 +138,26 @@ def edit_book(book_id):
         return jsonify(error="Book not found."), 404
 
     return jsonify(book)
+
+@manager_bp.get("/analytics")
+def analytics():
+    require_manager_id()
+
+    try:
+        start = date.fromisoformat(
+            request.args.get("start", "")
+        )
+
+        end = date.fromisoformat(
+            request.args.get("end", "")
+        )
+
+        if start > end or start.year < 1000 or end == date.max:
+            raise ValueError()
+
+    except ValueError:
+        return jsonify(
+            error="Enter a valid start and end date."
+        ), 400
+
+    return jsonify(get_sales_report(start, end))

@@ -251,45 +251,67 @@ def book_form() -> rx.Component:
 
         rx.form(
             rx.vstack(
-                inventory_input("Title", "title"),
-                inventory_input("Author(s)", "authors"),
-                inventory_input("ISBN", "isbn"),
+                rx.grid(
+                    inventory_input("Title", "title"),
+                    inventory_input("Author(s)", "authors"),
+                    inventory_input("ISBN", "isbn"),
 
-                inventory_input(
-                    "Purchase price ($)",
-                    "price",
+                    inventory_input(
+                        "Purchase price ($)",
+                        "price",
+                    ),
+
+                    inventory_input(
+                        "Rental price ($), optional",
+                        "rental_price",
+                    ),
+
+                    inventory_input(
+                        "Available copies",
+                        "copies_available",
+                    ),
+
+                    columns=rx.breakpoints(
+                        initial="1",
+                        sm="2",
+                        md="3",
+                    ),
+
+                    spacing="4",
+                    width="100%",
                 ),
 
-                inventory_input(
-                    "Rental price ($), optional",
-                    "rental_price",
-                ),
+                rx.flex(
+                    rx.button(
+                        "Save book",
+                        type="submit",
+                    ),
 
-                inventory_input(
-                    "Available copies",
-                    "copies_available",
-                ),
+                    rx.button(
+                        "Clear form",
+                        type="button",
+                        variant="soft",
+                        on_click=InventoryState.new_book,
+                    ),
 
-                rx.button(
-                    "Save book",
-                    type="submit",
+                    spacing="3",
+                    wrap="wrap",
+                    width="100%",
                 ),
 
                 align="start",
                 width="100%",
+                spacing="4",
             ),
 
             on_submit=InventoryState.save_book,
             width="100%",
         ),
 
-        rx.button(
-            "New book / Clear form",
-            on_click=InventoryState.new_book,
-        ),
-
+        class_name="content-panel",
         align="start",
         width="100%",
+        spacing="4",
     )
     
 def inventory_row(book: rx.Var[dict[str, str]]) -> rx.Component:
@@ -314,7 +336,13 @@ def inventory_row(book: rx.Var[dict[str, str]]) -> rx.Component:
             ),
         ),
 
-        rx.table.cell(book["copies_available"]),
+        rx.table.cell(
+            rx.cond(
+                book["copies_available"] == "0",
+                rx.badge("0", color_scheme="red"),
+                rx.text(book["copies_available"]),
+            ),
+        ),
 
         rx.table.cell(
             rx.button(
@@ -346,33 +374,68 @@ def inventory_table() -> rx.Component:
         ),
 
         width="100%",
+        min_width="800px",
     )
     
 def manager_inventory_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.heading("Inventory Management"),
+            rx.flex(
+                rx.heading("Inventory Management", size="8"),
 
-            rx.text(InventoryState.inventory_error),
-            rx.text(InventoryState.message),
+                rx.button(
+                    "Refresh inventory",
+                    variant="soft",
+                    on_click=InventoryState.load_inventory,
+                ),
+
+                justify="between",
+                align="center",
+                width="100%",
+                wrap="wrap",
+                spacing="3",
+            ),
+
+            rx.text(
+                InventoryState.inventory_error,
+                class_name="error-text",
+            ),
+
+            rx.text(
+                InventoryState.message,
+                class_name="success-text",
+            ),
 
             rx.cond(
                 InventoryState.loaded
                 & (AuthState.role == "manager"),
 
                 rx.vstack(
-                    rx.button(
-                        "Refresh inventory",
-                        on_click=InventoryState.load_inventory,
-                    ),
-
                     book_form(),
-                    rx.divider(),
-                    inventory_table(),
+
+                    rx.vstack(
+                        rx.heading("Books", size="5"),
+
+                        rx.text(
+                            InventoryState.inventory.length(),
+                            " books",
+                            class_name="muted-text",
+                        ),
+
+                        rx.box(
+                            inventory_table(),
+                            class_name="table-scroll",
+                        ),
+
+                        class_name="content-panel",
+                        align="start",
+                        width="100%",
+                        spacing="3",
+                    ),
 
                     width="100%",
                     align="start",
-                    spacing="4",
+                    spacing="5",
                 ),
             ),
 
@@ -381,5 +444,6 @@ def manager_inventory_page() -> rx.Component:
             spacing="4",
         ),
 
+        size="4",
         padding_y="2rem",
     )

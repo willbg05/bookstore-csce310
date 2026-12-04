@@ -1,3 +1,4 @@
+import os
 from bson import ObjectId
 from flask import current_app
 
@@ -6,7 +7,7 @@ from pymongo import ReturnDocument
 from ..book_database import client, books_collection
 from ..order_database import connect_orders_db
 
-from .billing import generate_bill
+from .billing import generate_bill, queue_bill_email
 
 
 def reserve_books(selections):
@@ -167,17 +168,42 @@ def create_order(user_id, selections):
     bill_saved = True
 
     try:
-        generate_bill(order)
-    except OSError:
+        bill_path = generate_bill(order)
+
+    except Exception:
         bill_saved = False
+
         current_app.logger.exception(
-            "Could not generate bill for order %s", order_id
+            "Could not generate bill for order %s",
+            order_id,
         )
+
+    bill_email_queued = False
+
+    if bill_saved and os.getenv("SMTP_HOST"):
+        try:
+            email = get_customer_email(user_id)
+
+            if email:
+                queue_bill_email(
+                    email,
+                    bill_path,
+                    order_id,
+                )
+
+                bill_email_queued = True
+
+        except Exception:
+            current_app.logger.exception(
+                "Could not queue bill email for order %s",
+                order_id,
+            )
 
     return {
         "order_id": order_id,
         "total_cents": total_cents,
         "bill_saved": bill_saved,
+        "bill_email_queued": bill_email_queued,
     }
 
 
@@ -374,6 +400,23 @@ def get_customer_profile(user_id):
             profile["orders"] = orders
 
             return profile
+
+    finally:
+        connection.close()
+        
+def get_customer_email(user_id):
+    connection = connect_orders_db()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT email FROM users WHERE id = %s",
+                (user_id,),
+            )
+
+            result = cursor.fetchone()
+
+            return result[0] if result else None
 
     finally:
         connection.close()

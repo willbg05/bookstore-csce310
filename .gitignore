@@ -22,5 +22,12 @@ __pycache__
 # Reflex web cache
 .web-backup-*/
 
-# Generated Bills
+# Generated bills
 /backend/bills
+
+# Desktop build artifacts
+/desktop/build/
+/desktop/dist/
+/desktop/.eggs/
+/desktop/*.egg-info/
+/desktop/*.zip

@@ -32,6 +32,7 @@ def navbar() -> rx.Component:
                     nav_link("Dashboard", "/manager/dashboard"),
                     nav_link("Orders", "/manager/orders"),
                     nav_link("Inventory", "/manager/books"),
+                    nav_link("Analytics", "/manager/analytics"),
                     spacing="4",
                 ),
 

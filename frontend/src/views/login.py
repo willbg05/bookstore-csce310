@@ -29,7 +29,7 @@ def login_page() -> rx.Component:
                 ),
                 on_submit=AuthState.sign_in,
             ),
-            rx.text(AuthState.auth_error),
+            rx.text(AuthState.auth_error, class_name="error-text"),
             rx.link("Create an account", href="/register"),
             rx.link("Back to home", href="/"),
             align="start",

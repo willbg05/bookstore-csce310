@@ -51,7 +51,7 @@ def register_page() -> rx.Component:
                 on_submit=AuthState.register,
             ),
 
-            rx.text(AuthState.auth_error),
+            rx.text(AuthState.auth_error, class_name="error-text"),
             rx.link("Already registered? Log in", href="/login"),
 
             align="start",

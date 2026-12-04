@@ -148,92 +148,152 @@ def order_item_row(item: rx.Var[dict[str, str]]) -> rx.Component:
 def manager_order_details_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.link(
-                "Back to orders",
-                href="/manager/orders",
-            ),
+            rx.link("Back to orders", href="/manager/orders"),
 
-            rx.text(ManagerOrderDetailsState.error),
+            rx.heading("Order details", size="8"),
+
+            rx.text(
+                ManagerOrderDetailsState.error,
+                class_name="error-text",
+            ),
 
             rx.cond(
                 ManagerOrderDetailsState.loaded
                 & (AuthState.role == "manager"),
 
                 rx.vstack(
-                    rx.heading(
-                        "Order #",
-                        AuthState.manager_order["order_id"],
-                    ),
-
-                    rx.text(
-                        "Customer: ",
-                        AuthState.manager_order["username"],
-                    ),
-
-                    rx.text(
-                        "Date: ",
-                        AuthState.manager_order["created_at"],
-                    ),
-
-                    rx.text(
-                        "Payment status: ",
-                        AuthState.manager_order["payment_status"],
-                    ),
-
-                    rx.table.root(
-                        rx.table.header(
-                            rx.table.row(
-                                rx.table.column_header_cell("Title"),
-                                rx.table.column_header_cell("Type"),
-                                rx.table.column_header_cell("Price"),
-                            ),
+                    rx.flex(
+                        rx.heading(
+                            "Order #",
+                            AuthState.manager_order["order_id"],
+                            size="6",
                         ),
 
-                        rx.table.body(
-                            rx.foreach(
-                                AuthState.manager_order_items,
-                                order_item_row,
-                            ),
+                        rx.cond(
+                            AuthState.manager_order["payment_status"] == "paid",
+                            rx.badge("Paid", color_scheme="green"),
+                            rx.badge("Pending", color_scheme="amber"),
                         ),
 
+                        justify="between",
+                        align="center",
                         width="100%",
                     ),
 
-                    rx.heading(
-                        "Total: ",
-                        AuthState.manager_order["total"],
-                        size="4",
+                    rx.grid(
+                        rx.vstack(
+                            rx.text(
+                                "Customer",
+                                class_name="muted-text",
+                                size="2",
+                            ),
+
+                            rx.text(
+                                AuthState.manager_order["username"],
+                                weight="medium",
+                            ),
+
+                            align="start",
+                            spacing="1",
+                        ),
+
+                        rx.vstack(
+                            rx.text(
+                                "Order date",
+                                class_name="muted-text",
+                                size="2",
+                            ),
+
+                            rx.text(
+                                AuthState.manager_order["created_at"],
+                                weight="medium",
+                            ),
+
+                            align="start",
+                            spacing="1",
+                        ),
+
+                        columns=rx.breakpoints(initial="1", sm="2"),
+                        width="100%",
+                        spacing="4",
                     ),
 
-                    rx.hstack(
+                    rx.divider(),
+
+                    rx.box(
+                        rx.table.root(
+                            rx.table.header(
+                                rx.table.row(
+                                    rx.table.column_header_cell("Title"),
+                                    rx.table.column_header_cell("Type"),
+                                    rx.table.column_header_cell("Price"),
+                                ),
+                            ),
+
+                            rx.table.body(
+                                rx.foreach(
+                                    AuthState.manager_order_items,
+                                    order_item_row,
+                                ),
+                            ),
+
+                            width="100%",
+                        ),
+
+                        class_name="table-scroll",
+                    ),
+
+                    rx.flex(
+                        rx.text("Total", weight="medium"),
+                        rx.heading(
+                            AuthState.manager_order["total"],
+                            size="6",
+                        ),
+                        justify="between",
+                        align="center",
+                        width="100%",
+                    ),
+
+                    rx.divider(),
+
+                    rx.flex(
                         rx.button(
                             "Mark as paid",
+
                             on_click=ManagerOrderDetailsState.change_status(
                                 "paid"
                             ),
+
                             disabled=(
-                                AuthState.manager_order["payment_status"]
-                                == "paid"
+                                AuthState.manager_order["payment_status"] == "paid"
                             ),
                         ),
 
                         rx.button(
                             "Mark as pending",
+                            variant="soft",
+
                             on_click=ManagerOrderDetailsState.change_status(
                                 "pending"
                             ),
+
                             disabled=(
-                                AuthState.manager_order["payment_status"]
-                                == "pending"
+                                AuthState.manager_order["payment_status"] == "pending"
                             ),
                         ),
 
                         rx.button(
                             "Download bill",
+                            variant="outline",
                             on_click=ManagerOrderDetailsState.download_bill,
                         ),
+
+                        wrap="wrap",
+                        spacing="3",
+                        width="100%",
                     ),
 
+                    class_name="content-panel",
                     align="start",
                     width="100%",
                     spacing="4",
@@ -242,7 +302,9 @@ def manager_order_details_page() -> rx.Component:
 
             align="start",
             width="100%",
+            spacing="4",
         ),
 
+        size="3",
         padding_y="2rem",
     )

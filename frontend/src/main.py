@@ -4,7 +4,7 @@ from .router import register_routes
 
 app = rx.App(
     theme=rx.theme(
-        appearance="dark",
+        appearance="light",
         accent_color="jade",
         gray_color="sand",
         radius="medium",

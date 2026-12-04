@@ -70,7 +70,7 @@ def account_page() -> rx.Component:
     return rx.container(
         rx.vstack(
             rx.heading("My Account"),
-            rx.text(AccountState.account_error),
+            rx.text(AccountState.account_error, class_name="error-text"),
             rx.text("Username: ", AuthState.profile_username),
             rx.text("Email: ", AuthState.profile_email),
 

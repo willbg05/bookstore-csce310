@@ -47,7 +47,7 @@ class ManagerState(AuthState):
 def manager_dashboard_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.text(ManagerState.manager_error),
+            rx.text(ManagerState.manager_error, class_name="error-text"),
 
             rx.cond(
                 ManagerState.authorized,
@@ -75,8 +75,25 @@ def manager_dashboard_page() -> rx.Component:
                         class_name="page-panel",
                         align="start",
                     ),
+                    
+                    rx.vstack(
+                        rx.heading("Sales analytics", size="5"),
 
-                    columns=rx.breakpoints(initial="1", sm="2"),
+                        rx.text(
+                            "Review paid revenue, orders and best-selling books."
+                        ),
+
+                        rx.link(
+                            "View analytics",
+                            href="/manager/analytics",
+                            class_name="primary-link",
+                        ),
+
+                        class_name="page-panel",
+                        align="start",
+                    ),
+
+                    columns=rx.breakpoints(initial="1", sm="2", lg="3"),
                     spacing="4",
                     width="100%",
                 ),

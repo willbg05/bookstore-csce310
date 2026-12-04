@@ -98,7 +98,7 @@ def book_row(book: rx.Var[dict[str, str]]) -> rx.Component:
 
         rx.text(
             book["authors"],
-            color="#667069",
+            color="var(--bookbag-muted)",
             size="2",
         ),
 
@@ -120,7 +120,7 @@ def book_row(book: rx.Var[dict[str, str]]) -> rx.Component:
             rx.text(
                 "Rent for ",
                 book["rental_price"],
-                color="#667069",
+                color="var(--bookbag-muted)",
                 size="2",
             ),
         ),
@@ -228,7 +228,7 @@ def catalog_page() -> rx.Component:
                 class_name="page-panel",
             ),
 
-            rx.text(CatalogState.error, color="red"),
+            rx.text(CatalogState.error, color="var(--bookbag-error)"),
 
             rx.cond(
                 CatalogState.loaded

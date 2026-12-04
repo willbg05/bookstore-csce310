@@ -11,6 +11,7 @@ class OrderConfirmationState(AuthState):
     total: str = ""
     items: list[dict[str, str]] = []
     order_error: str = ""
+    payment_status: str = ""
 
     @rx.event
     def load_order(self):
@@ -18,6 +19,7 @@ class OrderConfirmationState(AuthState):
         self.total = ""
         self.items = []
         self.order_error = ""
+        self.payment_status = ""
 
         if not self.token:
             return rx.redirect("/login")
@@ -37,6 +39,7 @@ class OrderConfirmationState(AuthState):
 
         self.order_number = str(order["order_id"])
         self.total = display_price(order["total_cents"])
+        self.payment_status = order["payment_status"]
         self.items = [
             {
                 "title": item["title"],
@@ -48,29 +51,115 @@ class OrderConfirmationState(AuthState):
 
 
 def confirmation_row(item: rx.Var[dict[str, str]]) -> rx.Component:
-    return rx.hstack(
-        rx.text(item["title"]),
-        rx.text(item["type"]),
-        rx.text(item["price"]),
+    return rx.table.row(
+        rx.table.cell(item["title"]),
+        rx.table.cell(item["type"]),
+        rx.table.cell(item["price"]),
     )
 
 
 def order_confirmation_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.heading("Order confirmation"),
-            rx.text(OrderConfirmationState.order_error),
+            rx.heading("Order confirmation", size="8"),
+
+            rx.text(
+                OrderConfirmationState.order_error,
+                class_name="error-text",
+            ),
+
             rx.cond(
                 OrderConfirmationState.order_number != "",
+
                 rx.vstack(
-                    rx.text("Order #", OrderConfirmationState.order_number),
-                    rx.foreach(OrderConfirmationState.items, confirmation_row),
-                    rx.text("Total: ", OrderConfirmationState.total),
+                    rx.flex(
+                        rx.vstack(
+                            rx.heading(
+                                "Order #",
+                                OrderConfirmationState.order_number,
+                                size="6",
+                            ),
+
+                            rx.text(
+                                "Your order has been recorded.",
+                                class_name="muted-text",
+                            ),
+
+                            align="start",
+                            spacing="1",
+                        ),
+
+                        rx.cond(
+                            OrderConfirmationState.payment_status == "paid",
+                            rx.badge("Paid", color_scheme="green"),
+                            rx.badge(
+                                "Payment pending",
+                                color_scheme="amber",
+                            ),
+                        ),
+
+                        justify="between",
+                        align="center",
+                        wrap="wrap",
+                        width="100%",
+                    ),
+
+                    rx.box(
+                        rx.table.root(
+                            rx.table.header(
+                                rx.table.row(
+                                    rx.table.column_header_cell("Book"),
+                                    rx.table.column_header_cell("Type"),
+                                    rx.table.column_header_cell("Price"),
+                                ),
+                            ),
+
+                            rx.table.body(
+                                rx.foreach(
+                                    OrderConfirmationState.items,
+                                    confirmation_row,
+                                ),
+                            ),
+
+                            width="100%",
+                        ),
+
+                        class_name="table-scroll",
+                    ),
+
+                    rx.flex(
+                        rx.text("Order total", weight="medium"),
+                        rx.heading(OrderConfirmationState.total, size="6"),
+                        justify="between",
+                        align="center",
+                        width="100%",
+                    ),
+
+                    class_name="content-panel",
                     align="start",
+                    width="100%",
+                    spacing="5",
                 ),
             ),
-            rx.link("Back to catalog", href="/books"),
+
+            rx.hstack(
+                rx.link(
+                    "Continue browsing",
+                    href="/books",
+                    class_name="primary-link",
+                ),
+
+                rx.link("Order history", href="/accounts"),
+
+                align="center",
+                class_name="action-row",
+            ),
+
             align="start",
+            width="100%",
+            spacing="4",
         ),
+
+        size="3",
         padding_y="2rem",
     )

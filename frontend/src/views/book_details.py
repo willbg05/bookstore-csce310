@@ -110,7 +110,7 @@ def reviews_section() -> rx.Component:
     return rx.vstack(
         rx.heading("Reviews", size="5"),
         rx.text(BookDetailsState.average_rating),
-        rx.text(BookDetailsState.review_error),
+        rx.text(BookDetailsState.review_error, class_name="error-text"),
 
         rx.foreach(
             BookDetailsState.reviews,
@@ -159,7 +159,7 @@ def book_details_page() -> rx.Component:
             rx.link("Back to catalog", href="/books"),
             rx.cond(
                 BookDetailsState.error != "",
-                rx.text(BookDetailsState.error),
+                rx.text(BookDetailsState.error, class_name="error-text"),
                 rx.cond(
                     BookDetailsState.loaded,
                     rx.vstack(
