@@ -58,6 +58,10 @@ def manager_dashboard_page() -> rx.Component:
                         "Manage orders",
                         href="/manager/orders",
                     ),
+                    rx.link(
+                        "Manage inventory",
+                        href="/manager/books",
+                    ),
                     align="start",
                 ),
                 rx.text("Verifying manager access..."),

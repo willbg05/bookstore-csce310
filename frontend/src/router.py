@@ -7,6 +7,8 @@ from .components.navbar import navbar
 from .views.home import home_page
 from .views.login import login_page
 from .views.cart import cart_page
+
+
 from .views.book_details import (
     BookDetailsState,
     book_details_page
@@ -23,6 +25,8 @@ from .views.order_confirmation import (
     OrderConfirmationState,
     order_confirmation_page
 )
+
+
 from .views.manager.dashboard import (
     ManagerState,
     manager_dashboard_page,
@@ -34,6 +38,10 @@ from .views.manager.orders import (
 from .views.manager.order_details import (
     ManagerOrderDetailsState,
     manager_order_details_page,
+)
+from .views.manager.inventory import (
+    InventoryState,
+    manager_inventory_page,
 )
 
 def with_navbar(page):
@@ -96,4 +104,10 @@ def register_routes(app):
         route="/manager/orders/[manager_order_id]",
         on_load=ManagerOrderDetailsState.load_order,
     )
+    app.add_page(  ## Manager Inventory Editor
+        with_navbar(manager_inventory_page),
+        route="/manager/books",
+        on_load=InventoryState.load_inventory,
+    )
+    
     

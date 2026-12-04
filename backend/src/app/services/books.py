@@ -29,27 +29,80 @@ def norm_isbn(isbn):
     """
     return isbn.strip().replace("-", "").replace(" ", "").upper()
 
-def create_book(title: str, auths: str, isbn: str, c_avail: int) -> str:
-    """
-    Inserts new book into the mongo book collection, returns it's ID as a string
+def validate_book(data: dict, partial=False) -> dict:
+    if not isinstance(data, dict):
+        raise ValueError("Invalid book data.")
 
-    Args:
-        title: The book's title, a `str`
-        auths: The book's author(s), a `str`
-        isbn: The book's ISBN, a `str`
-        c_avail: The number of available copies of that book, an `int`
-    """
+    result = {}
 
-    doc = {
-        "title": title,
-        "authors": auths,
-        "isbn": isbn,
-        "copies_available": c_avail
-    }
+    text_fields = ("title", "authors", "isbn")
+    number_fields = (
+        "price_cents",
+        "rental_price_cents",
+        "copies_available",
+    )
 
-    result = books_collection.insert_one(doc)
+    for field in text_fields:
+        if partial and field not in data:
+            continue
+
+        value = data.get(field)
+
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{field} is required.")
+
+        result[field] = value.strip()
+
+        if field == "isbn":
+            result[field] = norm_isbn(value)
+
+            if not result[field]:
+                raise ValueError("ISBN is required.")
+
+    for field in number_fields:
+        if partial and field not in data:
+            continue
+
+        value = data.get(field)
+
+        if field == "rental_price_cents" and value is None:
+            result[field] = None
+            continue
+
+        if type(value) is not int or not 0 <= value <= 2**63 - 1:
+            raise ValueError(
+                f"{field} must be a nonnegative integer."
+            )
+
+        result[field] = value
+
+    if not result:
+        raise ValueError("No book information was provided.")
+
+    return result
+
+def create_book(data: dict) -> str:
+    document = validate_book(data)
+
+    result = books_collection.insert_one(document)
 
     return str(result.inserted_id)
+
+def update_book(book_id: str, data: dict):
+    if not ObjectId.is_valid(book_id):
+        return None
+
+    document = validate_book(data, partial=True)
+
+    result = books_collection.update_one(
+        {"_id": ObjectId(book_id)},
+        {"$set": document},
+    )
+
+    if result.matched_count == 0:
+        return None
+
+    return get_book(book_id)
 
 def get_book(book_id):
     """
@@ -135,5 +188,13 @@ def search_books(title="", author="", isbn="", search="", max_price_cents=None):
             .sort([("title", 1), ("_id", 1)])
             .limit(50)
         )
+
+    return [serialize_book(book) for book in cursor]
+
+def list_inventory():
+    cursor = books_collection.find().sort([
+        ("title", 1),
+        ("_id", 1),
+    ])
 
     return [serialize_book(book) for book in cursor]

@@ -7,6 +7,11 @@ from ..services.orders import (
     get_manager_order,
     update_payment_status,
 )
+from ..services.books import (
+    list_inventory,
+    create_book,
+    update_book,
+)
 
 from ..services.billing import BILLS_DIR, generate_bill
 
@@ -94,3 +99,40 @@ def download_bill(order_id):
     response.headers["Cache-Control"] = "no-store"
 
     return response
+
+@manager_bp.get("/books")
+def get_inventory():
+    require_manager_id()
+
+    return jsonify(list_inventory())
+
+@manager_bp.post("/books")
+def add_book():
+    require_manager_id()
+
+    data = request.get_json(silent=True)
+
+    try:
+        book_id = create_book(data)
+
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    return jsonify(book_id=book_id), 201
+
+@manager_bp.patch("/books/<book_id>")
+def edit_book(book_id):
+    require_manager_id()
+
+    data = request.get_json(silent=True)
+
+    try:
+        book = update_book(book_id, data)
+
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    if book is None:
+        return jsonify(error="Book not found."), 404
+
+    return jsonify(book)

@@ -31,6 +31,10 @@ def navbar() -> rx.Component:
                         "Orders",
                         href="/manager/orders",
                     ),
+                    rx.link(
+                        "Inventory",
+                        href="/manager/books",
+                    ),
                 ),
 
                 rx.hstack(
