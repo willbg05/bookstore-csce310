@@ -4,7 +4,10 @@ from .state import AuthState
 
 from .components.navbar import navbar
 
-from .views.home import home_page
+from .views.home import (
+    HomeState,
+    home_page,
+)
 from .views.login import login_page
 from .views.register import register_page
 from .views.cart import cart_page
@@ -71,7 +74,8 @@ def with_navbar(page):
 def register_routes(app):
     app.add_page( ## Home
         with_navbar(home_page),
-        route="/"
+        route="/",
+        on_load=HomeState.load_top_books,
     )
     app.add_page( ## Login
         with_navbar(login_page),
@@ -81,7 +85,7 @@ def register_routes(app):
         with_navbar(register_page),
         route="/register",
     )
-    app.add_page(
+    app.add_page( ## Accounts
         with_navbar(account_page),
         route="/accounts",
         on_load=AccountState.load_account,

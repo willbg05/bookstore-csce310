@@ -1,7 +1,10 @@
 from bson import ObjectId
 
-from ..book_database import reviews_collection
 from .books import get_book
+from ..book_database import (
+    reviews_collection,
+    books_collection,
+)
 
 
 reviews_collection.create_index(
@@ -69,3 +72,68 @@ def save_review(book_id, user_id, rating, comment):
     )
 
     return True
+
+def get_top_rated_books(limit=10):
+    pipeline = [
+        {
+            "$group": {
+                "_id": "$book_id",
+                "average_rating": {
+                    "$avg": "$rating",
+                },
+                "review_count": {
+                    "$sum": 1,
+                },
+            },
+        },
+
+        {
+            "$sort": {
+                "average_rating": -1,
+                "review_count": -1,
+                "_id": 1,
+            },
+        },
+
+        {
+            "$lookup": {
+                "from": books_collection.name,
+                "localField": "_id",
+                "foreignField": "_id",
+                "as": "book",
+            },
+        },
+
+        {
+            "$unwind": "$book",
+        },
+
+        {
+            "$limit": limit,
+        },
+
+        {
+            "$project": {
+                "_id": 1,
+                "title": "$book.title",
+                "authors": "$book.authors",
+                "price_cents": "$book.price_cents",
+                "average_rating": {
+                    "$round": [
+                        "$average_rating",
+                        1,
+                    ],
+                },
+                "review_count": 1,
+            },
+        },
+    ]
+
+    books = list(
+        reviews_collection.aggregate(pipeline)
+    )
+
+    for book in books:
+        book["_id"] = str(book["_id"])
+
+    return books

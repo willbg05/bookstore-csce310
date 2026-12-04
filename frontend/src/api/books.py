@@ -60,3 +60,13 @@ def submit_review(token, book_id, rating, comment):
 
     response.raise_for_status()
     return response.json()
+
+def fetch_top_rated_books():
+    response = requests.get(
+        f"{FLASK_API_URL}/api/books/top-rated",
+        timeout=8,
+    )
+
+    response.raise_for_status()
+
+    return response.json()

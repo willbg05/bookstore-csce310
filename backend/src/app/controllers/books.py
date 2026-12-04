@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from ..services.books import get_book, search_books
-from ..services.reviews import get_reviews, save_review
+from ..services.reviews import get_reviews, save_review, get_top_rated_books
 from ..auth import require_user_id
 
 
@@ -74,3 +74,9 @@ def submit_review(book_id):
         return jsonify(error="Book not found."), 404
 
     return jsonify(message="Review saved.")
+
+@books_bp.get("/top-rated")
+def top_rated_books():
+    return jsonify(
+        get_top_rated_books()
+    )

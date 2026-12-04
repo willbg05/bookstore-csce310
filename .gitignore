@@ -31,3 +31,8 @@ __pycache__
 /desktop/.eggs/
 /desktop/*.egg-info/
 /desktop/*.zip
+
+# Java build artifacts
+/auth-service/target/
+
+

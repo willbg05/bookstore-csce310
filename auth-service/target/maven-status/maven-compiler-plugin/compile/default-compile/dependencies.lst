@@ -1,7 +1,0 @@
-classpath:/Users/willgallegos/.m2/repository/com/password4j/password4j/1.8.4/password4j-1.8.4.jar	89997:1751317872000
-classpath:/Users/willgallegos/.m2/repository/org/slf4j/slf4j-api/2.0.12/slf4j-api-2.0.12.jar	68115:1707168776000
-classpath:/Users/willgallegos/.m2/repository/com/mysql/mysql-connector-j/9.5.0/mysql-connector-j-9.5.0.jar	2602851:1761518649000
-classpath:/Users/willgallegos/.m2/repository/com/google/protobuf/protobuf-java/4.31.1/protobuf-java-4.31.1.jar	1873183:1748459159000
-classpath:/Users/willgallegos/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.20.1/jackson-databind-2.20.1.jar	1688480:1761867893000
-classpath:/Users/willgallegos/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.20/jackson-annotations-2.20.jar	79195:1756421461000
-classpath:/Users/willgallegos/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.20.1/jackson-core-2.20.1.jar	593176:1761867199000

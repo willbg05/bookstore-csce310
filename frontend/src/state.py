@@ -1,5 +1,6 @@
 import reflex as rx
 import requests
+import asyncio
 
 from .api import auth
 
@@ -48,7 +49,7 @@ class AuthState(rx.State):
             return rx.redirect("/manager/dashboard")
         
     @rx.event
-    def sign_in(self, fields: dict):
+    async def sign_in(self, fields: dict):
         self.auth_error = ""
         username = fields.get("username", "").strip()
         password = fields.get("password", "")
