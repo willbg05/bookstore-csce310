@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -63,7 +64,7 @@ class InventoryState(AuthState):
         else:
             self.inventory_error = "Inventory request failed."
             
-    def _load_inventory(self):
+    async def _load_inventory(self):
         self.inventory = []
         self.inventory_error = ""
         self.loaded = False
@@ -72,7 +73,10 @@ class InventoryState(AuthState):
             return rx.redirect("/login")
 
         try:
-            books = fetch_inventory(self.token)
+            books = await asyncio.to_thread(
+                fetch_inventory,
+                self.token,
+            )
 
         except requests.HTTPError as exc:
             return self._handle_error(exc)
@@ -112,12 +116,12 @@ class InventoryState(AuthState):
         self.loaded = True
 
     @rx.event
-    def load_inventory(self):
+    async def load_inventory(self):
         self.form = EMPTY_FORM.copy()
         self.editing_book_id = ""
         self.message = ""
 
-        return self._load_inventory()
+        return await self._load_inventory()
         
     @rx.event
     def select_book(self, book_id: str):
@@ -146,7 +150,7 @@ class InventoryState(AuthState):
             self.form[field] = value
             
     @rx.event
-    def save_book(self, fields: dict):
+    async def save_book(self, fields: dict):
         self.inventory_error = ""
         self.message = ""
 
@@ -197,7 +201,8 @@ class InventoryState(AuthState):
                         original["copies_available"]
                     )
 
-                edit_book(
+                await asyncio.to_thread(
+                    edit_book,
                     self.token,
                     self.editing_book_id,
                     book,
@@ -206,7 +211,11 @@ class InventoryState(AuthState):
                 self.message = "Book updated successfully."
 
             else:
-                add_book(self.token, book)
+                await asyncio.to_thread(
+                    add_book,
+                    self.token,
+                    book,
+                )
 
                 self.message = "Book added successfully."
 
@@ -220,7 +229,7 @@ class InventoryState(AuthState):
         self.form = EMPTY_FORM.copy()
         self.editing_book_id = ""
 
-        return self._load_inventory()
+        return await self._load_inventory()
         
 
 def inventory_input(label: str, field: str) -> rx.Component:

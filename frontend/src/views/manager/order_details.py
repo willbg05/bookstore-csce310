@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -43,7 +44,7 @@ class ManagerOrderDetailsState(AuthState):
         else:
             self.error = "Could not complete the request."
             
-    def _load_order(self):
+    async def _load_order(self):
         self.error = ""
         self.loaded = False
         self.manager_order = {}
@@ -53,7 +54,8 @@ class ManagerOrderDetailsState(AuthState):
             return rx.redirect("/login")
 
         try:
-            order = fetch_manager_order(
+            order = await asyncio.to_thread(
+                fetch_manager_order,
                 self.token,
                 self.manager_order_id,
             )
@@ -87,18 +89,19 @@ class ManagerOrderDetailsState(AuthState):
         self.loaded = True
 
     @rx.event
-    def load_order(self):
-        return self._load_order()
+    async def load_order(self):
+        return await self._load_order()
     
     @rx.event
-    def change_status(self, status: str):
+    async def change_status(self, status: str):
         self.error = ""
 
         if not self.token:
             return rx.redirect("/login")
 
         try:
-            set_payment_status(
+            await asyncio.to_thread(
+                set_payment_status,
                 self.token,
                 self.manager_order_id,
                 status,
@@ -111,17 +114,18 @@ class ManagerOrderDetailsState(AuthState):
             self.error = "Could not update payment status."
             return
 
-        return self._load_order()
+        return await self._load_order()
     
     @rx.event
-    def download_bill(self):
+    async def download_bill(self):
         self.error = ""
 
         if not self.token:
             return rx.redirect("/login")
 
         try:
-            bill = fetch_bill(
+            bill = await asyncio.to_thread(
+                fetch_bill,
                 self.token,
                 self.manager_order_id,
             )

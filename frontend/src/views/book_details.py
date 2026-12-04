@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -25,7 +26,7 @@ class BookDetailsState(AuthState):
     review_error: str = ""
 
     @rx.event
-    def load_book(self):
+    async def load_book(self):
         self.loaded = False
         self.error = ""
         self.reviews = []
@@ -36,7 +37,10 @@ class BookDetailsState(AuthState):
         self.current_book_id = book_id
 
         try:
-            book = fetch_book(book_id)
+            book = await asyncio.to_thread(
+                fetch_book,
+                book_id,
+            )
         except (requests.RequestException, ValueError):
             self.error = "Could not load this book. Try again."
             return
@@ -51,13 +55,16 @@ class BookDetailsState(AuthState):
         self.price = display_price(book.get("price_cents"))
         self.copies_available = book["copies_available"]
         self.loaded = True
-        self._load_reviews()
+        await self._load_reviews()
         
-    def _load_reviews(self):
+    async def _load_reviews(self):
         self.review_error = ""
 
         try:
-            result = fetch_reviews(self.current_book_id)
+            result = await asyncio.to_thread(
+                fetch_reviews,
+                self.current_book_id,
+            )
 
         except requests.RequestException:
             self.review_error = "Could not load reviews."
@@ -78,14 +85,15 @@ class BookDetailsState(AuthState):
         ]
 
     @rx.event
-    def write_review(self, fields: dict):
+    async def write_review(self, fields: dict):
         self.review_error = ""
 
         if not self.token:
             return rx.redirect("/login")
 
         try:
-            submit_review(
+            await asyncio.to_thread(
+                submit_review,
                 self.token,
                 self.current_book_id,
                 int(fields.get("rating", "5")),
@@ -96,7 +104,7 @@ class BookDetailsState(AuthState):
             self.review_error = "Could not save review."
             return
 
-        self._load_reviews()
+        await self._load_reviews()
     
 def review_row(review: rx.Var[dict[str, str]]) -> rx.Component:
     return rx.vstack(

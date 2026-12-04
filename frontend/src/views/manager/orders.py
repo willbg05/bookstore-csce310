@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -11,7 +12,7 @@ class ManagerOrdersState(AuthState):
     orders_loaded: bool = False
 
     @rx.event
-    def load_orders(self):
+    async def load_orders(self):
         self.manager_orders = []
         self.orders_error = ""
         self.orders_loaded = False
@@ -20,7 +21,10 @@ class ManagerOrdersState(AuthState):
             return rx.redirect("/login")
 
         try:
-            orders = fetch_orders(self.token)
+            orders = await asyncio.to_thread(
+                fetch_orders,
+                self.token,
+            )
 
         except requests.HTTPError as exc:
             status = exc.response.status_code

@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 from ..state import AuthState
@@ -10,42 +11,108 @@ class CatalogState(AuthState):
     error: str = ""
     loaded: bool = False
 
-    def _load(self, title="", author="", isbn="", max_price_cents=None, *, search=""):
+    loading: bool = False
+    search_generation: int = 0
+
+    def _load(
+        self,
+        title="",
+        author="",
+        isbn="",
+        max_price_cents=None,
+        *,
+        search="",
+    ):
         self.books = []
         self.error = ""
         self.loaded = False
+        self.loading = True
+        self.search_generation += 1
+
+        return CatalogState.load_results(
+            self.search_generation,
+            title,
+            author,
+            isbn,
+            max_price_cents,
+            search,
+        )
+
+    @rx.event(background=True)
+    async def load_results(
+        self,
+        generation: int,
+        title: str,
+        author: str,
+        isbn: str,
+        max_price_cents: int | None,
+        search: str,
+    ):
+        # Read state under the lock, then release it during the request.
+        async with self:
+            if generation != self.search_generation:
+                return
+            token = self.token
+
+        error = ""
+        unauthorized = False
+        books = []
 
         try:
-            rows = fetch_books(
-                self.token,
+            rows = await asyncio.to_thread(
+                fetch_books,
+                token,
                 title=title,
                 author=author,
                 isbn=isbn,
                 max_price_cents=max_price_cents,
                 search=search,
             )
-        except requests.HTTPError as exc:
-            if exc.response is not None and exc.response.status_code == 401:
-                self.token = ""
-                return rx.redirect("/login")
-            self.error = "The catalog service could not complete your search."
-            return
-        except (requests.RequestException, ValueError):
-            self.error = "Could not load the catalog. Please try again."
-            return
 
-        self.books = [
-            {
-                "id": row["_id"],
-                "title": row["title"],
-                "authors": row.get("authors") or "Unknown author",
-                "price": display_price(row.get("price_cents")),
-                "rental_price": display_price(row.get("rental_price_cents")),
-                "copies_available": str(row.get("copies_available", 0)),
-            }
-            for row in rows
-        ]
-        self.loaded = True
+            books = [
+                {
+                    "id": row["_id"],
+                    "title": row["title"],
+                    "authors": row.get("authors") or "Unknown author",
+                    "price": display_price(row.get("price_cents")),
+                    "rental_price": display_price(row.get("rental_price_cents")),
+                    "copies_available": str(row.get("copies_available", 0)),
+                }
+                for row in rows
+            ]
+
+        except requests.HTTPError as exc:
+            unauthorized = (
+                exc.response is not None
+                and exc.response.status_code == 401
+            )
+            error = "The catalog service could not complete your search."
+
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            error = "Could not load the catalog. Please try again."
+
+        redirect_to_login = False
+
+        async with self:
+            # Do not let an older request overwrite a newer search.
+            if generation != self.search_generation:
+                return
+
+            self.loading = False
+
+            if unauthorized and self.token == token:
+                self.token = ""
+                self.role = ""
+                self.cart_items = []
+                redirect_to_login = True
+            elif error:
+                self.error = error
+            else:
+                self.books = books
+                self.loaded = True
+
+        if redirect_to_login:
+            yield rx.redirect("/login")
 
     @rx.event
     def load_books(self):
@@ -56,6 +123,8 @@ class CatalogState(AuthState):
         try:
             max_price_cents = parse_max_price(fields.get("max_price", ""))
         except ValueError as exc:
+            self.search_generation += 1
+            self.loading = False
             self.error = str(exc)
             return
         
@@ -229,6 +298,19 @@ def catalog_page() -> rx.Component:
             ),
 
             rx.text(CatalogState.error, color="var(--bookbag-error)"),
+
+            rx.cond(
+                CatalogState.loading,
+                rx.hstack(
+                    rx.spinner(size="2"),
+                    rx.text(
+                        "Searching catalog...",
+                        class_name="muted-text",
+                    ),
+                    align="center",
+                    spacing="3",
+                ),
+            ),
 
             rx.cond(
                 CatalogState.loaded

@@ -59,7 +59,11 @@ class AuthState(rx.State):
             return
 
         try:
-            session = auth.login(username, password)
+            session = await asyncio.to_thread(
+                auth.login,
+                username,
+                password,
+            )
             self.token = session["token"]
             self.role = session["role"]
             self.cart_items = []
@@ -90,12 +94,15 @@ class AuthState(rx.State):
         return rx.redirect("/books")
 
     @rx.event
-    def sign_out(self):
+    async def sign_out(self):
         self.auth_error = ""
 
         if self.token:
             try:
-                auth.logout(self.token)
+                await asyncio.to_thread(
+                    auth.logout,
+                    self.token,
+                )
             except requests.RequestException:
                 self.auth_error = "Could not confirm logout. Please try again."
                 return
@@ -117,7 +124,7 @@ class AuthState(rx.State):
         return rx.redirect("/")
         
     @rx.event
-    def register(self, fields: dict):
+    async def register(self, fields: dict):
         self.auth_error = ""
 
         if fields["password"] != fields["confirm_password"]:
@@ -125,7 +132,8 @@ class AuthState(rx.State):
             return
 
         try:
-            auth.register(
+            await asyncio.to_thread(
+                auth.register,
                 fields["username"],
                 fields["password"],
                 fields["email"],

@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date
 
 import reflex as rx
@@ -15,7 +16,7 @@ class AnalyticsState(AuthState):
     end_date: str = ""
     report_loaded: bool = False
 
-    def _load_report(self, start, end):
+    async def _load_report(self, start, end):
         self.analytics_error = ""
         self.report_loaded = False
         self.sales_summary = {}
@@ -26,7 +27,12 @@ class AnalyticsState(AuthState):
             return rx.redirect("/login")
 
         try:
-            report = fetch_analytics(self.token, start, end)
+            report = await asyncio.to_thread(
+                fetch_analytics,
+                self.token,
+                start,
+                end,
+            )
 
         except requests.HTTPError as exc:
             status = (
@@ -92,13 +98,13 @@ class AnalyticsState(AuthState):
         self.report_loaded = True
 
     @rx.event
-    def load_analytics(self):
+    async def load_analytics(self):
         today = date.today()
 
         self.start_date = today.replace(day=1).isoformat()
         self.end_date = today.isoformat()
 
-        return self._load_report(
+        return await self._load_report(
             self.start_date,
             self.end_date,
         )
@@ -112,11 +118,11 @@ class AnalyticsState(AuthState):
         self.end_date = value
 
     @rx.event
-    def generate_report(self, fields: dict):
+    async def generate_report(self, fields: dict):
         self.start_date = fields.get("start", "")
         self.end_date = fields.get("end", "")
 
-        return self._load_report(
+        return await self._load_report(
             self.start_date,
             self.end_date,
         )

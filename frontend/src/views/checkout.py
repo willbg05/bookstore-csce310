@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -17,7 +18,7 @@ class CheckoutState(AuthState):
             return rx.redirect("/cart")
 
     @rx.event
-    def place_order(self, fields: dict):
+    async def place_order(self, fields: dict):
         self.checkout_error = ""
 
         if not self.token:
@@ -34,7 +35,11 @@ class CheckoutState(AuthState):
         ]
 
         try:
-            order = submit_order(self.token, items)
+            order = await asyncio.to_thread(
+                submit_order,
+                self.token,
+                items,
+            )
         except requests.HTTPError as exc:
             response = exc.response
 

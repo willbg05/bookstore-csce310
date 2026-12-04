@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -11,7 +12,7 @@ class ManagerState(AuthState):
     manager_error: str = ""
 
     @rx.event
-    def load_dashboard(self):
+    async def load_dashboard(self):
         self.authorized = False
         self.manager_error = ""
 
@@ -19,7 +20,10 @@ class ManagerState(AuthState):
             return rx.redirect("/login")
 
         try:
-            verify_manager(self.token)
+            await asyncio.to_thread(
+                verify_manager,
+                self.token,
+            )
 
         except requests.HTTPError as exc:
             if exc.response.status_code == 401:

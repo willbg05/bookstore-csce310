@@ -3,7 +3,7 @@ import asyncio
 import requests
 
 from ..api.books import fetch_top_rated_books
-from ..pricing import display_pric
+from ..pricing import display_price
 
 
 class HomeState(rx.State):

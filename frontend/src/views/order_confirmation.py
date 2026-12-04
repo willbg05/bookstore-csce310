@@ -1,3 +1,4 @@
+import asyncio
 import reflex as rx
 import requests
 
@@ -14,7 +15,7 @@ class OrderConfirmationState(AuthState):
     payment_status: str = ""
 
     @rx.event
-    def load_order(self):
+    async def load_order(self):
         self.order_number = ""
         self.total = ""
         self.items = []
@@ -25,7 +26,11 @@ class OrderConfirmationState(AuthState):
             return rx.redirect("/login")
 
         try:
-            order = fetch_order(self.token, self.order_id)
+            order = await asyncio.to_thread(
+                fetch_order,
+                self.token,
+                self.order_id,
+            )
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 401:
                 self.token = ""
