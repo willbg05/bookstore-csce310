@@ -13,10 +13,13 @@ def cart_row(book: rx.Var[dict[str, str]]) -> rx.Component:
         ),
         rx.button(
             "Remove",
+            color_scheme="red",
+            variant="soft",
             on_click=AuthState.remove_from_cart(book["id"]),
         ),
         justify="between",
         width="100%",
+        class_name="page-panel",
     )
 
 
@@ -30,7 +33,11 @@ def cart_page() -> rx.Component:
                 rx.text("Your cart is empty."),
                 rx.vstack(
                     rx.foreach(AuthState.cart_items, cart_row),
-                    rx.link("Check out", href="/checkout"),
+                    rx.link(
+                        "Proceed to checkout",
+                        href="/checkout",
+                        class_name="primary-link",
+                    ),
                     rx.button("Empty cart", on_click=AuthState.empty_cart),
                     width="100%",
                 ),

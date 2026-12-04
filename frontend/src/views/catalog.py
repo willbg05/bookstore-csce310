@@ -40,6 +40,8 @@ class CatalogState(AuthState):
                 "title": row["title"],
                 "authors": row.get("authors") or "Unknown author",
                 "price": display_price(row.get("price_cents")),
+                "rental_price": display_price(row.get("rental_price_cents")),
+                "copies_available": str(row.get("copies_available", 0)),
             }
             for row in rows
         ]
@@ -84,56 +86,179 @@ class CatalogState(AuthState):
 
 def book_row(book: rx.Var[dict[str, str]]) -> rx.Component:
     return rx.vstack(
-        rx.link(book["title"], href="/books/" + book["id"]),
-        rx.text(book["authors"]),
-        rx.text(book["price"]),
-        rx.button(
-            "Add to cart",
-            on_click=CatalogState.add_to_cart(book["id"]),
-            disabled=AuthState.cart_book_ids.contains(book["id"]),
+        rx.link(
+            rx.heading(
+                book["title"],
+                size="5",
+                font_family="Georgia, serif",
+            ),
+            href="/books/" + book["id"],
+            color="#244b3d",
         ),
-        align="start",
-        spacing="1",
-    )
 
+        rx.text(
+            book["authors"],
+            color="#667069",
+            size="2",
+        ),
+
+        rx.cond(
+            book["copies_available"] == "0",
+            rx.badge("Out of stock", color_scheme="red"),
+            rx.badge("In stock", color_scheme="green"),
+        ),
+
+        rx.spacer(),
+
+        rx.heading(
+            book["price"],
+            size="5",
+        ),
+
+        rx.cond(
+            book["rental_price"] != "Price unavailable",
+            rx.text(
+                "Rent for ",
+                book["rental_price"],
+                color="#667069",
+                size="2",
+            ),
+        ),
+
+        rx.cond(
+            AuthState.role != "manager",
+
+            rx.button(
+                rx.cond(
+                    AuthState.cart_book_ids.contains(book["id"]),
+                    "In cart",
+                    "Add to cart",
+                ),
+
+                on_click=CatalogState.add_to_cart(book["id"]),
+
+                disabled=(
+                    AuthState.cart_book_ids.contains(book["id"])
+                    | (book["copies_available"] == "0")
+                ),
+
+                width="100%",
+            ),
+        ),
+
+        class_name="book-card",
+        width="100%",
+        align="start",
+        spacing="3",
+    )
 
 def catalog_page() -> rx.Component:
     return rx.container(
         rx.vstack(
-            rx.heading("Catalog"),
-            rx.link(
-                "Cart (", AuthState.cart_items.length(), ")",
-                href="/cart",
+            rx.heading(
+                "Book Catalog",
+                size="8",
+                font_family="Georgia, serif",
             ),
-            rx.button("Log out", on_click=AuthState.sign_out),
-            rx.text(AuthState.auth_error),
+
             rx.form(
                 rx.vstack(
-                    rx.input(name="search", placeholder="Keyword (title or author)"),
-                    rx.input(name="title", placeholder="Title"),
-                    rx.input(name="author", placeholder="Author"),
-                    rx.input(name="isbn", placeholder="ISBN"),
-                    rx.input(name="max_price", placeholder="Max price ($)"),
-                    rx.button("Search", type="submit"),
-                    align="start",
-                ),
-                on_submit=CatalogState.search,
-            ),
-            rx.cond(
-                CatalogState.error != "",
-                rx.text(CatalogState.error),
-                rx.cond(
-                    CatalogState.loaded & (CatalogState.books.length() == 0),
-                    rx.text("No books match your search."),
-                    rx.vstack(
-                        rx.foreach(CatalogState.books, book_row),
-                        align="start",
-                        spacing="4",
+                    rx.hstack(
+                        rx.input(
+                            name="search",
+                            placeholder="Search by title or author...",
+                            width="100%",
+                            size="3",
+                        ),
+
+                        rx.button(
+                            "Search",
+                            type="submit",
+                            size="3",
+                        ),
+
+                        width="100%",
                     ),
+
+                    rx.accordion.root(
+                        rx.accordion.item(
+                            header="Advanced filters",
+
+                            content=rx.grid(
+                                rx.input(
+                                    name="title",
+                                    placeholder="Title",
+                                ),
+
+                                rx.input(
+                                    name="author",
+                                    placeholder="Author",
+                                ),
+
+                                rx.input(
+                                    name="isbn",
+                                    placeholder="ISBN",
+                                ),
+
+                                rx.input(
+                                    name="max_price",
+                                    placeholder="Maximum price ($)",
+                                ),
+
+                                columns=rx.breakpoints(
+                                    initial="1",
+                                    sm="2",
+                                    lg="4",
+                                ),
+
+                                spacing="3",
+                                width="100%",
+                            ),
+                        ),
+
+                        width="100%",
+                    ),
+
+                    align="start",
+                    width="100%",
+                ),
+
+                on_submit=CatalogState.search,
+                width="100%",
+                class_name="page-panel",
+            ),
+
+            rx.text(CatalogState.error, color="red"),
+
+            rx.cond(
+                CatalogState.loaded
+                & (CatalogState.books.length() == 0),
+
+                rx.text("No books match your search."),
+
+                rx.grid(
+                    rx.foreach(
+                        CatalogState.books,
+                        book_row,
+                    ),
+
+                    columns=rx.breakpoints(
+                        initial="1",
+                        sm="2",
+                        lg="3",
+                    ),
+
+                    spacing="4",
+                    width="100%",
+                    align="stretch",
                 ),
             ),
+
             align="start",
+            width="100%",
             spacing="5",
         ),
+
+        size="4",
         padding_y="2rem",
     )

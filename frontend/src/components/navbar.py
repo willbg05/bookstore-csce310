@@ -3,38 +3,36 @@ import reflex as rx
 from ..state import AuthState
 
 
+def nav_link(label: str, href: str) -> rx.Component:
+    return rx.link(
+        label,
+        href=href,
+        class_name="nav-link",
+    )
+
+
 def navbar() -> rx.Component:
     return rx.box(
         rx.hstack(
-            # Store logo and home link
             rx.link(
-                rx.heading("BookBag.py", size="5"),
+                "BookBag.py",
                 href="/",
+                class_name="nav-brand",
             ),
 
             rx.spacer(),
 
-            # Public navigation
-            rx.link("Home", href="/"),
-            rx.link("Catalog", href="/books"),
+            nav_link("Home", "/"),
+            nav_link("Catalog", "/books"),
 
-            # Manager or customer navigation
             rx.cond(
                 AuthState.role == "manager",
 
                 rx.hstack(
-                    rx.link(
-                        "Dashboard",
-                        href="/manager/dashboard",
-                    ),
-                    rx.link(
-                        "Orders",
-                        href="/manager/orders",
-                    ),
-                    rx.link(
-                        "Inventory",
-                        href="/manager/books",
-                    ),
+                    nav_link("Dashboard", "/manager/dashboard"),
+                    nav_link("Orders", "/manager/orders"),
+                    nav_link("Inventory", "/manager/books"),
+                    spacing="4",
                 ),
 
                 rx.hstack(
@@ -43,6 +41,7 @@ def navbar() -> rx.Component:
                         AuthState.cart_items.length(),
                         ")",
                         href="/cart",
+                        class_name="nav-link",
                     ),
 
                     rx.cond(
@@ -50,37 +49,40 @@ def navbar() -> rx.Component:
                         rx.link(
                             "Last order",
                             href="/orders/" + AuthState.last_order_id,
+                            class_name="nav-link",
                         ),
                     ),
-                    
+
                     rx.cond(
                         (AuthState.token != "")
                         & (AuthState.role == "customer"),
-
-                        rx.link(
-                            "My Account",
-                            href="/accounts",
-                        ),
+                        nav_link("My Account", "/accounts"),
                     ),
+
+                    spacing="4",
                 ),
             ),
 
-            # Authentication navigation
             rx.cond(
                 AuthState.token != "",
+
                 rx.button(
                     "Log out",
                     on_click=AuthState.sign_out,
                 ),
-                rx.link("Log in", href="/login"),
+
+                rx.link(
+                    "Log in",
+                    href="/login",
+                    class_name="primary-link",
+                ),
             ),
 
+            class_name="nav-inner",
+            width="100%",
             align="center",
             spacing="5",
-            width="100%",
         ),
 
-        width="100%",
-        padding="1rem",
-        border_bottom="1px solid #d1d5db",
+        class_name="bookbag-navbar",
     )

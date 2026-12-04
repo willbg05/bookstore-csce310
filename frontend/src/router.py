@@ -50,9 +50,16 @@ def with_navbar(page):
     def wrapped_page():
         return rx.vstack(
             navbar(),
-            page(),
+
+            rx.box(
+                page(),
+                class_name="bookbag-page",
+            ),
+
+            class_name="bookbag-shell",
             width="100%",
             spacing="0",
+            align="start",
         )
 
     return wrapped_page

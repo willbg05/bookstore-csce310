@@ -151,14 +151,6 @@ def search_books(title="", author="", isbn="", search="", max_price_cents=None):
         : The author of the book being searched for, an *optional* `str`
     """
 
-    # TODO: Implement filtering multiple authors
-    # TODO: Implement sorting search results based on:
-    #           - Relevance (Default)
-    #           - Ratings (High to Low)
-    #           - Ratings(Low to High)
-    #           - Price (High to Low)
-    #           - Price (Low to High)
-
     query = {}
     
     if max_price_cents is not None:

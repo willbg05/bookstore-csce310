@@ -51,18 +51,34 @@ def manager_dashboard_page() -> rx.Component:
 
             rx.cond(
                 ManagerState.authorized,
-                rx.vstack(
-                    rx.heading("Manager Dashboard"),
-                    rx.text("Welcome to the manager interface."),
-                    rx.link(
-                        "Manage orders",
-                        href="/manager/orders",
+                rx.grid(
+                    rx.vstack(
+                        rx.heading("Order management", size="5"),
+                        rx.text("Review orders and update payment statuses."),
+                        rx.link(
+                            "View orders",
+                            href="/manager/orders",
+                            class_name="primary-link",
+                        ),
+                        class_name="page-panel",
+                        align="start",
                     ),
-                    rx.link(
-                        "Manage inventory",
-                        href="/manager/books",
+
+                    rx.vstack(
+                        rx.heading("Inventory management", size="5"),
+                        rx.text("Add books, change prices, and manage available copies."),
+                        rx.link(
+                            "Manage inventory",
+                            href="/manager/books",
+                            class_name="primary-link",
+                        ),
+                        class_name="page-panel",
+                        align="start",
                     ),
-                    align="start",
+
+                    columns=rx.breakpoints(initial="1", sm="2"),
+                    spacing="4",
+                    width="100%",
                 ),
                 rx.text("Verifying manager access..."),
             ),

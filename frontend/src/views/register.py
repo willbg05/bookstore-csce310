@@ -14,6 +14,7 @@ def register_page() -> rx.Component:
                         name="username",
                         placeholder="Username",
                         required=True,
+                        width="100%",
                     ),
 
                     rx.input(
@@ -21,6 +22,7 @@ def register_page() -> rx.Component:
                         placeholder="Email",
                         type="email",
                         required=True,
+                        width="100%",
                     ),
 
                     rx.input(
@@ -28,6 +30,7 @@ def register_page() -> rx.Component:
                         placeholder="Password",
                         type="password",
                         required=True,
+                        width="100%",
                     ),
 
                     rx.input(
@@ -35,11 +38,13 @@ def register_page() -> rx.Component:
                         placeholder="Confirm password",
                         type="password",
                         required=True,
+                        width="100%",
                     ),
 
                     rx.button(
                         "Create account",
                         type="submit",
+                        width="100%",
                     ),
                 ),
 
@@ -50,6 +55,7 @@ def register_page() -> rx.Component:
             rx.link("Already registered? Log in", href="/login"),
 
             align="start",
+            class_name="auth-panel",
         ),
         padding_y="2rem",
     )
