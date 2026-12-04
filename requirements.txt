@@ -1,0 +1,15 @@
+# Backend
+Flask
+pymongo
+dnspython
+mysql-connector-python
+python-dotenv
+requests
+
+# Frontend
+reflex
+
+# Desktop packaging (macOS)
+setuptools
+pywebview; sys_platform == "darwin"
+py2app; sys_platform == "darwin"
