@@ -10,3 +10,5 @@ client = MongoClient(
 db = client[Config.MONGO_DB_NAME]
 
 books_collection = db["books"]
+
+reviews_collection = db["reviews"]

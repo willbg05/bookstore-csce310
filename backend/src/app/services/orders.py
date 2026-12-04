@@ -329,3 +329,51 @@ def update_payment_status(order_id, payment_status):
 
     finally:
         connection.close()
+        
+def get_customer_profile(user_id):
+    connection = connect_orders_db()
+
+    try:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                SELECT id AS user_id, username, email
+                FROM users
+                WHERE id = %s
+                """,
+                (user_id,),
+            )
+
+            profile = cursor.fetchone()
+
+            if profile is None:
+                return None
+
+            cursor.execute(
+                """
+                SELECT
+                    id AS order_id,
+                    created_at,
+                    total_cents,
+                    payment_status
+                FROM orders
+                WHERE user_id = %s
+                ORDER BY created_at DESC, id DESC
+                """,
+                (user_id,),
+            )
+
+            orders = cursor.fetchall()
+
+            for order in orders:
+                order["created_at"] = order["created_at"].isoformat(
+                    sep=" ",
+                    timespec="seconds",
+                )
+
+            profile["orders"] = orders
+
+            return profile
+
+    finally:
+        connection.close()

@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from ..services.books import get_book, search_books
+from ..services.reviews import get_reviews, save_review
 from ..auth import require_user_id
 
 
@@ -38,3 +39,38 @@ def book_details(book_id):
         return jsonify({"error": "Book not found"}), 404
 
     return jsonify(book)
+
+@books_bp.get("/<book_id>/reviews")
+def book_reviews(book_id):
+    result = get_reviews(book_id)
+
+    if result is None:
+        return jsonify(error="Book not found."), 404
+
+    return jsonify(result)
+
+
+@books_bp.post("/<book_id>/reviews")
+def submit_review(book_id):
+    user_id = require_user_id()
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid review."), 400
+
+    try:
+        saved = save_review(
+            book_id,
+            user_id,
+            data.get("rating"),
+            data.get("comment", ""),
+        )
+
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    if not saved:
+        return jsonify(error="Book not found."), 404
+
+    return jsonify(message="Review saved.")

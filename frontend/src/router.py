@@ -6,7 +6,9 @@ from .components.navbar import navbar
 
 from .views.home import home_page
 from .views.login import login_page
+from .views.register import register_page
 from .views.cart import cart_page
+from .views.account import AccountState, account_page
 
 
 from .views.book_details import (
@@ -60,6 +62,21 @@ def register_routes(app):
         with_navbar(home_page),
         route="/"
     )
+    app.add_page( ## Login
+        with_navbar(login_page),
+        route="/login"
+    )
+    app.add_page( ## Register
+        with_navbar(register_page),
+        route="/register",
+    )
+    app.add_page(
+        with_navbar(account_page),
+        route="/accounts",
+        on_load=AccountState.load_account,
+    )
+    
+    
     app.add_page( ## Catalog
         with_navbar(catalog_page),
         route="/books",
@@ -70,10 +87,8 @@ def register_routes(app):
         route="/books/[book_id]",
         on_load=BookDetailsState.load_book,
     )
-    app.add_page( ## Login
-        with_navbar(login_page),
-        route="/login"
-    )
+    
+    
     app.add_page( ## Cart
         with_navbar(cart_page),
         route="/cart",
@@ -89,6 +104,8 @@ def register_routes(app):
         route="/orders/[order_id]",
         on_load=OrderConfirmationState.load_order,
     )
+    
+    
     app.add_page( ## Manager Dashboard
         with_navbar(manager_dashboard_page),
         route="/manager/dashboard",

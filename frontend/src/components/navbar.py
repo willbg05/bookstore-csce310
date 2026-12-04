@@ -52,6 +52,16 @@ def navbar() -> rx.Component:
                             href="/orders/" + AuthState.last_order_id,
                         ),
                     ),
+                    
+                    rx.cond(
+                        (AuthState.token != "")
+                        & (AuthState.role == "customer"),
+
+                        rx.link(
+                            "My Account",
+                            href="/accounts",
+                        ),
+                    ),
                 ),
             ),
 

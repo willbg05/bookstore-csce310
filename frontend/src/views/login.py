@@ -28,6 +28,7 @@ def login_page() -> rx.Component:
                 on_submit=AuthState.sign_in,
             ),
             rx.text(AuthState.auth_error),
+            rx.link("Create an account", href="/register"),
             rx.link("Back to home", href="/"),
             align="start",
         ),

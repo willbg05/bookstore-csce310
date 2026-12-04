@@ -17,6 +17,9 @@ class AuthState(rx.State):
     manager_order_items: list[dict[str,str]]= []
     auth_error: str = ""
     cart_items: list[dict[str, str]] = []
+    profile_username: str = ""
+    profile_email: str = ""
+    order_history: list[dict[str,str]] = []
 
     @rx.var
     def cart_book_ids(self) -> list[str]:
@@ -60,6 +63,9 @@ class AuthState(rx.State):
             self.manager_order = {}
             self.manager_order_items = []
             self.last_order_id = ""
+            self.profile_username = ""
+            self.profile_email = ""
+            self.order_history = []
             
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 401:
@@ -94,8 +100,39 @@ class AuthState(rx.State):
         self.manager_order = {}
         self.manager_order_items = []
         self.last_order_id = ""
+        self.profile_username = ""
+        self.profile_email = ""
+        self.order_history = []
 
         return rx.redirect("/")
+        
+    @rx.event
+    def register(self, fields: dict):
+        self.auth_error = ""
+
+        if fields["password"] != fields["confirm_password"]:
+            self.auth_error = "Passwords do not match."
+            return
+
+        try:
+            auth.register(
+                fields["username"],
+                fields["password"],
+                fields["email"],
+            )
+
+        except requests.HTTPError as exc:
+            try:
+                self.auth_error = exc.response.json()["error"]
+            except (ValueError, KeyError):
+                self.auth_error = "Registration failed."
+            return
+
+        except requests.RequestException:
+            self.auth_error = "Authentication service unavailable."
+            return
+
+        return rx.redirect("/login")
         
     
     

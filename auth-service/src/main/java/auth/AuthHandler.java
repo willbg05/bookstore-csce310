@@ -27,7 +27,7 @@ public final class AuthHandler implements HttpHandler {
 
             String path = exchange.getRequestURI().getPath();
             String expectedMethod = switch (path) {
-                case "/auth/login", "/auth/logout" -> "POST";
+                case "/auth/login", "/auth/logout", "/auth/register" -> "POST";
                 case "/auth/session" -> "GET";
                 default -> null;
             };
@@ -48,6 +48,7 @@ public final class AuthHandler implements HttpHandler {
                     case "/auth/login" -> login(exchange);
                     case "/auth/session" -> session(exchange);
                     case "/auth/logout" -> logout(exchange);
+                    case "/auth/register" -> register(exchange);
                 }
             } catch (SQLException e) {
                 System.err.println("Auth database error. SQL state: " + e.getSQLState());
@@ -92,6 +93,73 @@ public final class AuthHandler implements HttpHandler {
 
         var login = result.get();
         sendJson(exchange, 200, Map.of("user_id", login.userId(), "token", login.token(), "role", login.role()));
+    }
+
+    private void register(HttpExchange exchange) throws IOException, SQLException {
+        byte[] body = exchange.getRequestBody()
+                .readNBytes(MAX_LOGIN_BYTES + 1);
+
+        if (body.length > MAX_LOGIN_BYTES) {
+            sendJson(exchange, 413, Map.of(
+                "error", "Request body too large"
+            ));
+            return;
+        }
+
+        JsonNode data;
+
+        try {
+            data = json.readTree(body);
+        } catch (JsonProcessingException e) {
+            sendJson(exchange, 400, Map.of(
+                "error", "Invalid JSON"
+            ));
+            return;
+        }
+
+        if (data == null
+                || !data.path("username").isTextual()
+                || !data.path("password").isTextual()
+                || !data.path("email").isTextual()) {
+
+            sendJson(exchange, 400, Map.of(
+                "error", "Username, password, and email are required"
+            ));
+            return;
+        }
+
+        String username = data.path("username").asText().strip();
+        String password = data.path("password").asText();
+        String email = data.path("email").asText().strip();
+
+        if (username.isBlank()
+                || username.length() > 100
+                || email.length() > 254
+                || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+
+            sendJson(exchange, 400, Map.of(
+                "error", "Invalid registration information"
+            ));
+            return;
+        }
+
+        try {
+            service.register(username, password, email);
+
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062) {
+                sendJson(exchange, 409, Map.of(
+                    "error", "Username already exists"
+                ));
+                return;
+            }
+
+            throw e;
+        }
+
+        sendJson(exchange, 201, Map.of(
+            "message", "Account created"
+        ));
     }
 
     private void session(HttpExchange exchange) throws IOException, SQLException {

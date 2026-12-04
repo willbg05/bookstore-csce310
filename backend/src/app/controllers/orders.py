@@ -2,7 +2,11 @@ from bson import ObjectId
 from flask import Blueprint, jsonify, request
 
 from ..auth import require_user_id
-from ..services.orders import create_order, get_order
+from ..services.orders import (
+    create_order,
+    get_order,
+    get_customer_profile,
+)
 
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api/orders")
@@ -56,3 +60,14 @@ def order_details(order_id):
         return jsonify(error="Order not found."), 404
 
     return jsonify(order)
+
+@orders_bp.get("/history")
+def order_history():
+    user_id = require_user_id()
+
+    profile = get_customer_profile(user_id)
+
+    if profile is None:
+        return jsonify(error="Profile not found."), 404
+
+    return jsonify(profile)

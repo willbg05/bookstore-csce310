@@ -36,3 +36,27 @@ def fetch_book(book_id):
 
     response.raise_for_status()
     return response.json()
+
+def fetch_reviews(book_id):
+    response = requests.get(
+        f"{FLASK_API_URL}/api/books/{book_id}/reviews",
+        timeout=8,
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
+def submit_review(token, book_id, rating, comment):
+    response = requests.post(
+        f"{FLASK_API_URL}/api/books/{book_id}/reviews",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "rating": rating,
+            "comment": comment,
+        },
+        timeout=8,
+    )
+
+    response.raise_for_status()
+    return response.json()

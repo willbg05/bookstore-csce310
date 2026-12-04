@@ -43,6 +43,28 @@ public class AuthService {
         return Optional.of(new LoginResult(user.id(), token, user.role()));
     }
 
+    public void register(String username, String password, String email) throws SQLException {
+
+        String passwordHash = hashPassword(password);
+
+        String sql = """
+            INSERT INTO users
+                (username, password_hash, email, role)
+            VALUES (?, ?, ?, 'customer')
+            """;
+
+        try (
+            Connection connection = dataSrc.getConnection();
+            PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+            statement.setString(1, username);
+            statement.setString(2, passwordHash);
+            statement.setString(3, email);
+
+            statement.executeUpdate();
+        }
+    }
+
     public record LoginResult(long userId, String token, String role) {}
 
     private record User(long id, String passwordHash, String role) {}

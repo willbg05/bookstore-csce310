@@ -21,3 +21,13 @@ def fetch_order(token, order_id):
     )
     response.raise_for_status()
     return response.json()
+
+def fetch_profile(token):
+    response = requests.get(
+        f"{FLASK_API_URL}/api/orders/history",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=8,
+    )
+
+    response.raise_for_status()
+    return response.json()
