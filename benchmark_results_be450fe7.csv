@@ -1,0 +1,22 @@
+endpoint,n,mean_ms,p95_ms,max_ms,pass
+5.1 User login,20,63.87,74.38,78.86,Y
+5.2 User logout,20,11.48,11.59,26.13,Y
+5.3 User registration,20,51.33,55.02,59.58,Y
+5.4 Validate session,20,9.68,12.07,13.61,Y
+5.5 Search books,20,51.36,52.8,53.84,Y
+5.6 Book details,20,51.12,55.04,57.72,Y
+5.7 Retrieve reviews,20,101.85,103.92,103.99,Y
+5.8 Submit review,20,114.12,120.02,123.5,Y
+5.9 Top-rated books,20,56.31,58.7,68.8,Y
+5.10 Create order,20,188.94,197.57,202.15,Y
+5.11 Customer order,20,18.86,21.29,23.56,Y
+5.12 Order history,20,21.18,23.81,24.11,Y
+5.13 Manager authorization,20,11.54,13.82,14.18,Y
+5.14 List orders,20,20.82,23.47,25.34,Y
+5.15 Manager order details,20,19.01,20.21,20.86,Y
+5.16 Update payment,20,19.73,21.63,22.13,Y
+5.17 Download bill,20,20.48,22.37,23.6,Y
+5.18 List inventory,20,62.52,69.44,71.06,Y
+5.19 Add book,20,62.99,65.68,65.88,Y
+5.20 Update book,20,116.58,134.67,157.93,Y
+5.21 Sales analytics,20,24.66,27.49,27.67,Y

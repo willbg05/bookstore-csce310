@@ -74,3 +74,10 @@ Then run the python data seeding script in the terminal from the project root wi
 ```bash
 PYTHONPATH=backend/src python database/seed_demo.py
 ```
+
+### Latency Testing
+First disable the email billing navigate to the prject root and use the command:
+```bash
+SMTP_HOST= PYTHONPATH=backend/src python -m flask \
+--app app.main:app run --port 5000
+```
